@@ -17,6 +17,8 @@
     :root {
       --bg-deep: #1b060b;
       --bg-velvet: #2c0b13;
+      --bg-accent: #3c0f1b;
+      --bg-mid: #21070d;
       --card-bg: rgba(48, 13, 22, 0.82);
       --card-border: rgba(235, 195, 165, 0.2);
       --crimson-glow: rgba(168, 28, 52, 0.35);
@@ -37,7 +39,7 @@
       margin: 0;
       padding: 0;
       min-height: 100dvh;
-      background: radial-gradient(circle at 50% 18%, #3c0f1b 0%, #21070d 55%, #140407 100%);
+      background: radial-gradient(circle at 50% 18%, var(--bg-accent) 0%, var(--bg-mid) 58%, #140407 100%);
       color: var(--text-main);
       font-family: 'Lora', Georgia, serif;
       display: flex;
@@ -46,6 +48,7 @@
       justify-content: space-between;
       overflow-x: hidden;
       overscroll-behavior-x: none;
+      transition: background 1.1s ease;
     }
 
     .ambient-orb {
@@ -540,7 +543,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .view, .trataka-flame, .voice-btn.playing .pulse-ring {
+      html, body, .ambient-orb, .view, .trataka-flame, .voice-btn.playing .pulse-ring {
+        transition: none !important;
         animation: none !important;
       }
     }
@@ -649,6 +653,8 @@
         line: "I am worthy",
         chakra: "Root · Grounding",
         color: "#c92a3e",
+        bgAccent: "#47111a",
+        bgMid: "#24080e",
         note: "I am worthy.",
         audio: "audio/01-worthy.mp3",
         mudra: "Prithvi Mudra · Earth Anchor",
@@ -658,6 +664,8 @@
         line: "I am resilient",
         chakra: "Root · Steady Strength",
         color: "#b82538",
+        bgAccent: "#421018",
+        bgMid: "#21070c",
         note: "I am resilient.",
         audio: "audio/02-resilient.mp3",
         mudra: "Bhu Mudra · Grounding Touch",
@@ -667,6 +675,8 @@
         line: "I am disciplined",
         chakra: "Sacral · Quiet Devotion",
         color: "#d45d3b",
+        bgAccent: "#471c13",
+        bgMid: "#230d09",
         note: "I am disciplined.",
         audio: "audio/03-disciplined.mp3",
         mudra: "Shakti Mudra · Soft Flow",
@@ -676,6 +686,8 @@
         line: "I am consistent",
         chakra: "Sacral · Rhythmic Grace",
         color: "#d45d3b",
+        bgAccent: "#471c13",
+        bgMid: "#230d09",
         note: "I am consistent.",
         audio: "audio/04-consistent.mp3",
         mudra: "Yoni Mudra · Inner Sanctuary",
@@ -685,6 +697,8 @@
         line: "I am confident",
         chakra: "Solar Plexus · Inner Flame",
         color: "#e09f3e",
+        bgAccent: "#472b12",
+        bgMid: "#221409",
         note: "I am confident.",
         audio: "audio/05-confident.mp3",
         mudra: "Rudra Mudra · Core Strength",
@@ -694,6 +708,8 @@
         line: "I am assertive",
         chakra: "Solar Plexus · Clear Boundaries",
         color: "#e09f3e",
+        bgAccent: "#472b12",
+        bgMid: "#221409",
         note: "I am assertive.",
         audio: "audio/06-assertive.mp3",
         mudra: "Matangi Mudra · Inner Harmony",
@@ -703,6 +719,8 @@
         line: "I am responsible",
         chakra: "Solar Plexus · Gentle Release",
         color: "#d99236",
+        bgAccent: "#452712",
+        bgMid: "#211208",
         note: "I am responsible.",
         audio: "audio/07-responsible.mp3",
         mudra: "Apana Mudra · Letting Go",
@@ -712,6 +730,8 @@
         line: "I am committed",
         chakra: "Solar Plexus · Wholehearted",
         color: "#e09f3e",
+        bgAccent: "#472b12",
+        bgMid: "#221409",
         note: "I am committed.",
         audio: "audio/08-committed.mp3",
         mudra: "Surya Mudra · Warm Resolve",
@@ -721,6 +741,8 @@
         line: "I am loved",
         chakra: "Heart · Crimson Devotion",
         color: "#d6335c",
+        bgAccent: "#4d1323",
+        bgMid: "#250911",
         note: "I am loved.",
         audio: "audio/09-loved.mp3",
         mudra: "Anjali Mudra · Palms at Heart",
@@ -730,6 +752,8 @@
         line: "I am kind",
         chakra: "Heart · Heart of Gold",
         color: "#d6335c",
+        bgAccent: "#4d1323",
+        bgMid: "#250911",
         note: "I am kind.",
         audio: "audio/10-kind.mp3",
         mudra: "Padma Mudra · Lotus Heart",
@@ -739,6 +763,8 @@
         line: "I am humble",
         chakra: "Heart · Quiet Radiance",
         color: "#c92e54",
+        bgAccent: "#491221",
+        bgMid: "#230910",
         note: "I am humble.",
         audio: "audio/11-humble.mp3",
         mudra: "Hridaya Mudra · Heart Seal",
@@ -748,6 +774,8 @@
         line: "I am honest",
         chakra: "Throat · True Voice",
         color: "#5b8fb9",
+        bgAccent: "#182d42",
+        bgMid: "#0c1622",
         note: "I am honest.",
         audio: "audio/12-honest.mp3",
         mudra: "Vishuddha Mudra · Open Throat",
@@ -757,6 +785,8 @@
         line: "I am smart",
         chakra: "Third Eye · Clear Insight",
         color: "#7b68ee",
+        bgAccent: "#27214a",
+        bgMid: "#131026",
         note: "I am smart.",
         audio: "audio/13-smart.mp3",
         mudra: "Gyan Mudra · Wisdom Seal",
@@ -766,6 +796,8 @@
         line: "I am beautiful",
         chakra: "Third Eye · Inner & Outer Light",
         color: "#8a75f0",
+        bgAccent: "#2b244e",
+        bgMid: "#151128",
         note: "I am beautiful.",
         audio: "audio/14-beautiful.mp3",
         mudra: "Kalesvara Mudra · Still Mind",
@@ -775,6 +807,8 @@
         line: "I am grateful",
         chakra: "Crown · Quiet Grace",
         color: "#b388eb",
+        bgAccent: "#37244c",
+        bgMid: "#1b1226",
         note: "I am grateful.",
         audio: "audio/15-grateful.mp3",
         mudra: "Dhyana Mudra · Bowl of Stillness",
@@ -784,6 +818,8 @@
         line: "I am blessed",
         chakra: "Crown · Sacred Light",
         color: "#b388eb",
+        bgAccent: "#37244c",
+        bgMid: "#1b1226",
         note: "And I am blessed.",
         audio: "audio/16-blessed.mp3",
         mudra: "Hakini Mudra · Whole Being",
@@ -796,6 +832,8 @@
         line: "Your heart is pure gold",
         chakra: "Heart · Just For You",
         color: "#d6335c",
+        bgAccent: "#4d1323",
+        bgMid: "#250911",
         note: "Remember how rare your heart is, gorgeous. It is full of gold.",
         audio: "audio/whisper-heart-of-gold.mp3",
         mudra: "Hand on Heart · Pause",
@@ -805,6 +843,8 @@
         line: "You have a light within you",
         chakra: "Solar Plexus · Inner Glow",
         color: "#e09f3e",
+        bgAccent: "#472b12",
+        bgMid: "#221409",
         note: "Even on the quiet or heavy days, that light inside of you never goes out.",
         audio: "audio/whisper-light-within.mp3",
         mudra: "Surya Breath · Warmth",
@@ -814,6 +854,8 @@
         line: "You are a warrior",
         chakra: "Root · Unshakeable",
         color: "#c92a3e",
+        bgAccent: "#47111a",
+        bgMid: "#24080e",
         note: "You are the strongest person I have ever met. You are so brave, my love.",
         audio: "audio/whisper-warrior.mp3",
         mudra: "Mountain Seat · Rooted",
@@ -959,16 +1001,26 @@
       });
     }
 
-    function updateAmbientGlow(hex) {
-      const clean = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#a81c34";
-      ambientOrb.style.background = `radial-gradient(circle, ${clean}59 0%, transparent 70%)`;
+    function isHex(value) {
+      return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
+    }
+
+    function updateChakraAtmosphere(item) {
+      const color = isHex(item.color) ? item.color : "#a81c34";
+      const accent = isHex(item.bgAccent) ? item.bgAccent : "#3c0f1b";
+      const mid = isHex(item.bgMid) ? item.bgMid : "#21070d";
+      document.documentElement.style.setProperty("--bg-accent", accent);
+      document.documentElement.style.setProperty("--bg-mid", mid);
+      ambientOrb.style.background = `radial-gradient(circle, ${color}59 0%, transparent 70%)`;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", mid);
     }
 
     function renderCard(item, counterText) {
       stopAudio();
       cardChakraDot.style.background = item.color;
       cardChakraDot.style.color = item.color;
-      updateAmbientGlow(item.color);
+      updateChakraAtmosphere(item);
       cardChakraLabel.textContent = item.chakra;
       cardTitle.textContent = item.line;
       cardNote.textContent = `“${item.note}”`;
