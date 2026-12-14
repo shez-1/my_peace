@@ -66,12 +66,23 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       min-height: 100dvh;
-      padding: calc(18px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
+      padding: calc(18px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+    }
+
+    @media (min-width: 680px) {
+      .app-shell {
+        max-width: 540px;
+        padding-top: calc(28px + env(safe-area-inset-top));
+        padding-bottom: calc(30px + env(safe-area-inset-bottom));
+      }
+      .sanctuary-card, .stillness-card {
+        padding: 34px 32px 28px;
+      }
     }
 
     header {
@@ -559,7 +570,7 @@
         <h1 class="affirmation-title" id="cardTitle">I am worthy</h1>
         <div class="divider-flourish"></div>
         <p class="love-note" id="cardNote">
-          “Never doubt what you deserve, my love. Just as you are is more than enough.”
+          “I am worthy.”
         </p>
 
         <div class="voice-wrap empty" id="voiceWrap">
@@ -638,7 +649,7 @@
         line: "I am worthy",
         chakra: "Root · Grounding",
         color: "#c92a3e",
-        note: "Never doubt what you deserve, my love. Just as you are is more than enough.",
+        note: "I am worthy.",
         audio: "audio/01-worthy.mp3",
         mudra: "Prithvi Mudra · Earth Anchor",
         somatic: "Touch the tip of your ring finger to your thumb. Unclench your jaw and let the ground hold you steady."
@@ -647,7 +658,7 @@
         line: "I am resilient",
         chakra: "Root · Steady Strength",
         color: "#b82538",
-        note: "You're a warrior, Aman—even on the days you feel tired. You always rise with grace.",
+        note: "I am resilient.",
         audio: "audio/02-resilient.mp3",
         mudra: "Bhu Mudra · Grounding Touch",
         somatic: "Rest your fingertips lightly on the bed or floor beside you. Let any heaviness drain out of your lower back."
@@ -656,7 +667,7 @@
         line: "I am disciplined",
         chakra: "Sacral · Quiet Devotion",
         color: "#d45d3b",
-        note: "I admire how steady you stay when things get hard, gorgeous.",
+        note: "I am disciplined.",
         audio: "audio/03-disciplined.mp3",
         mudra: "Shakti Mudra · Soft Flow",
         somatic: "Take one slow roll of your shoulders back and down. Soften the space behind your eyes."
@@ -665,7 +676,7 @@
         line: "I am consistent",
         chakra: "Sacral · Rhythmic Grace",
         color: "#d45d3b",
-        note: "Little by little, day by day—I see everything you pour into your life, honey.",
+        note: "I am consistent.",
         audio: "audio/04-consistent.mp3",
         mudra: "Yoni Mudra · Inner Sanctuary",
         somatic: "Rest your thumbs and index fingers together below your navel. Breathe warmth into your belly."
@@ -674,7 +685,7 @@
         line: "I am confident",
         chakra: "Solar Plexus · Inner Flame",
         color: "#e09f3e",
-        note: "Walk tall, my angel. You carry a light within you that nobody can dim.",
+        note: "I am confident.",
         audio: "audio/05-confident.mp3",
         mudra: "Rudra Mudra · Core Strength",
         somatic: "Touch index and ring fingers to your thumb. Lift your sternum a whisper higher and breathe wide."
@@ -683,7 +694,7 @@
         line: "I am assertive",
         chakra: "Solar Plexus · Clear Boundaries",
         color: "#e09f3e",
-        note: "Your voice and boundaries matter. Stand firm—I'm always in your corner.",
+        note: "I am assertive.",
         audio: "audio/06-assertive.mp3",
         mudra: "Matangi Mudra · Inner Harmony",
         somatic: "Interlace your hands softly with middle fingers pointing up. Release any tightness in your solar plexus."
@@ -692,7 +703,7 @@
         line: "I am responsible",
         chakra: "Solar Plexus · Gentle Release",
         color: "#d99236",
-        note: "You carry so much with grace, honey. Right now, put the weight down and rest.",
+        note: "I am responsible.",
         audio: "audio/07-responsible.mp3",
         mudra: "Apana Mudra · Letting Go",
         somatic: "Middle and ring fingers to your thumb. Exhale two counts longer than you inhale to set down the day."
@@ -701,7 +712,7 @@
         line: "I am committed",
         chakra: "Solar Plexus · Wholehearted",
         color: "#e09f3e",
-        note: "When you care, you give your whole soul. That's rare, my love.",
+        note: "I am committed.",
         audio: "audio/08-committed.mp3",
         mudra: "Surya Mudra · Warm Resolve",
         somatic: "Fold your ring finger under your thumb. Feel a steady warmth spreading across your ribs."
@@ -710,7 +721,7 @@
         line: "I am loved",
         chakra: "Heart · Crimson Devotion",
         color: "#d6335c",
-        note: "More than words can hold, gorgeous. Always.",
+        note: "I am loved.",
         audio: "audio/09-loved.mp3",
         mudra: "Anjali Mudra · Palms at Heart",
         somatic: "Rest one palm flat over your heart and the other over it. Feel your own heartbeat answering back."
@@ -719,7 +730,7 @@
         line: "I am kind",
         chakra: "Heart · Heart of Gold",
         color: "#d6335c",
-        note: "Your heart is pure gold, Aman. The world is softer because you're in it.",
+        note: "I am kind.",
         audio: "audio/10-kind.mp3",
         mudra: "Padma Mudra · Lotus Heart",
         somatic: "Bring the heels of your hands and pinky/thumb edges together like an opening lotus at your chest."
@@ -728,7 +739,7 @@
         line: "I am humble",
         chakra: "Heart · Quiet Radiance",
         color: "#c92e54",
-        note: "You never boast, you just shine quietly. I notice every bit of it.",
+        note: "I am humble.",
         audio: "audio/11-humble.mp3",
         mudra: "Hridaya Mudra · Heart Seal",
         somatic: "Tuck your index finger to the base of your thumb; touch middle and ring fingers to the thumb tip."
@@ -737,7 +748,7 @@
         line: "I am honest",
         chakra: "Throat · True Voice",
         color: "#5b8fb9",
-        note: "Thank you for always being real with me, my angel.",
+        note: "I am honest.",
         audio: "audio/12-honest.mp3",
         mudra: "Vishuddha Mudra · Open Throat",
         somatic: "Let your tongue drop gently from the roof of your mouth and tilt your ear softly toward each shoulder."
@@ -746,7 +757,7 @@
         line: "I am smart",
         chakra: "Third Eye · Clear Insight",
         color: "#7b68ee",
-        note: "I love the way your mind works, honey—sharp, thoughtful, and deep.",
+        note: "I am smart.",
         audio: "audio/13-smart.mp3",
         mudra: "Gyan Mudra · Wisdom Seal",
         somatic: "Index finger and thumb lightly touching, palms resting up. Smooth the space between your eyebrows."
@@ -755,7 +766,7 @@
         line: "I am beautiful",
         chakra: "Third Eye · Inner & Outer Light",
         color: "#8a75f0",
-        note: "Inside and out, gorgeous. Every single day.",
+        note: "I am beautiful.",
         audio: "audio/14-beautiful.mp3",
         mudra: "Kalesvara Mudra · Still Mind",
         somatic: "Soften your gaze, relax your temples, and let a tiny half-smile rest on your lips."
@@ -764,7 +775,7 @@
         line: "I am grateful",
         chakra: "Crown · Quiet Grace",
         color: "#b388eb",
-        note: "Of all the things in my life, you're the one I'm most grateful for.",
+        note: "I am grateful.",
         audio: "audio/15-grateful.mp3",
         mudra: "Dhyana Mudra · Bowl of Stillness",
         somatic: "Rest your right hand inside your left palm in your lap, thumbs lightly meeting."
@@ -773,7 +784,7 @@
         line: "I am blessed",
         chakra: "Crown · Sacred Light",
         color: "#b388eb",
-        note: "You're the strongest person I know, so brave—and I'm the blessed one to love you.",
+        note: "And I am blessed.",
         audio: "audio/16-blessed.mp3",
         mudra: "Hakini Mudra · Whole Being",
         somatic: "Touch all five fingertips of both hands together gently. Breathe in peace; breathe out thanks."
@@ -785,7 +796,7 @@
         line: "Your heart is pure gold",
         chakra: "Heart · Just For You",
         color: "#d6335c",
-        note: "Whenever the world feels loud, remember how rare and gentle your heart is, my angel.",
+        note: "Remember how rare your heart is, gorgeous. It is full of gold.",
         audio: "audio/whisper-heart-of-gold.mp3",
         mudra: "Hand on Heart · Pause",
         somatic: "Place your warm palm right over the center of your chest and take three unhurried breaths."
@@ -794,7 +805,7 @@
         line: "You have a light within you",
         chakra: "Solar Plexus · Inner Glow",
         color: "#e09f3e",
-        note: "Even on quiet or heavy days, that light inside you never goes out, gorgeous.",
+        note: "Even on the quiet or heavy days, that light inside of you never goes out.",
         audio: "audio/whisper-light-within.mp3",
         mudra: "Surya Breath · Warmth",
         somatic: "Close your eyes and picture a soft crimson-and-gold ember glowing warmly behind your ribs."
@@ -803,7 +814,7 @@
         line: "You are a warrior",
         chakra: "Root · Unshakeable",
         color: "#c92a3e",
-        note: "You are the strongest person I know, and so brave—even when you don't feel like it, honey.",
+        note: "You are the strongest person I have ever met. You are so brave, my love.",
         audio: "audio/whisper-warrior.mp3",
         mudra: "Mountain Seat · Rooted",
         somatic: "Plant both feet flat or lengthen your spine against the pillows. You don't have to fight right now—just rest."
