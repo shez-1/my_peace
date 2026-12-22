@@ -2,10 +2,12 @@ FOR MY ANGEL — GITHUB PAGES SETUP
 
 1. Unzip or place these items in your repo root:
    - index.html
+   - sw.js (offline support)
+   - manifest.webmanifest & icon PNGs
    - README.txt
    - audio/ (folder for your voice recordings)
 
-2. Voice recordings (19 optional .mp3 files — buttons only appear for files present):
+2. Voice recordings (20 optional .mp3 files — buttons only appear for files present):
    Affirmations (spoken script matches the app text):
    - 01-worthy.mp3        → "I am worthy."
    - 02-resilient.mp3     → "I am resilient."
@@ -29,6 +31,9 @@ FOR MY ANGEL — GITHUB PAGES SETUP
    - whisper-light-within.mp3  → "Even on the quiet or heavy days, that light inside of you never goes out."
    - whisper-warrior.mp3         → "You are the strongest person I have ever met. You are so brave, my love."
 
+   Special keepsake (for the ✦ Little Man button & top of Keepsakes):
+   - birthday-little-man.mp3     → "Happy birthday, Mummy. I love you."
+
 3. Upload to GitHub Pages:
-   - Upload `index.html`, `README.txt`, and the `audio/` folder (with your .mp3 files).
+   - Upload `index.html`, `sw.js`, `manifest.webmanifest`, icon PNGs, `README.txt`, and the `audio/` folder (with your .mp3 files).
    - Go to Settings -> Pages -> Branch: main -> Save.

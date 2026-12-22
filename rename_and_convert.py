@@ -24,15 +24,11 @@ NAMES = [
     "whisper-warrior",
 ]
 
-FFMPEG = os.environ.get("FFMPEG_PATH") or (
-    r"C:\Users\sheli\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.1-full_build\bin\ffmpeg.exe"
-)
-if not Path(FFMPEG).exists():
-    FFMPEG = "ffmpeg"
+FFMPEG = os.environ.get("FFMPEG_PATH") or "ffmpeg"
 
 base_dir = Path(__file__).resolve().parent
-src_dir = base_dir / "for-aman" / "raw-recordings"
-out_dir = base_dir  / "for-aman" / "audio"
+src_dir = base_dir / "raw-recordings"
+out_dir = base_dir / "audio"
 out_dir.mkdir(parents=True, exist_ok=True)
 
 files = sorted(
