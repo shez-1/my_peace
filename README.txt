@@ -34,6 +34,15 @@ FOR MY ANGEL — GITHUB PAGES SETUP
    Special keepsake (for the ✦ Little Man button & top of Keepsakes):
    - birthday-little-man.mp3     → "Happy birthday, Mummy. I love you."
 
-3. Upload to GitHub Pages:
-   - Upload `index.html`, `sw.js`, `manifest.webmanifest`, icon PNGs, `README.txt`, and the `audio/` folder (with your .mp3 files).
-   - Go to Settings -> Pages -> Branch: main -> Save.
+   Ruhani Sufi / devotional tracks (for the Ruhani tab, streamed on demand & cached on play):
+   - ruhani-maalak-naal-gallan.mp3 → Maalak Naal Gallan (Naam Ras)
+   - ruhani-rehmat.mp3             → Rehmat (Naam Ras)
+   - ruhani-bairaag.mp3            → Bairaag (High Vibe Record)
+   - ruhani-chall-bullheya.mp3     → Chall Bullheya (Ruhani Safar · Bulleh Shah Kalam)
+   - ruhani-uth-farida.mp3         → Uth Farida Sutiya (Jai Singh · Baba Farid Kalam)
+   - ruhani-dil-tuttan.mp3         → Dil Tuttan To Baad Rabb Mil Da Hai (Noor Dhun Studio)
+   - ruhani-jis-rabb-ne.mp3        → Jis Rabb Ne Dard Ditta (Noor Dhun Studio)
+
+3. Upload to GitHub Pages & Android APK:
+   - Push to `main` to deploy the web app automatically to GitHub Pages.
+   - GitHub Actions (`.github/workflows/build-android-apk.yml`) builds `Peace-Android.apk` and publishes it to the `android-latest` GitHub Release.

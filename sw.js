@@ -1,4 +1,8 @@
-const CACHE_NAME = "peace-v1";
+const CACHE_NAME = "peace-v2";
+const RUHANI_CACHE = "peace-ruhani-v1";
+const FONT_CACHE = "peace-fonts-v1";
+const VALID_CACHES = new Set([CACHE_NAME, RUHANI_CACHE, FONT_CACHE]);
+const inFlightRuhaniCaches = new Set();
 
 const PRECACHE_ASSETS = [
   "./",
@@ -45,7 +49,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        keys.filter(key => !VALID_CACHES.has(key)).map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );
@@ -56,8 +60,8 @@ async function buildRangeResponse(request, cached) {
   const match = /bytes=(\d+)-(\d*)/.exec(rangeHeader || "");
   if (!match) return cached;
 
-  const buf = await cached.arrayBuffer();
-  const total = buf.byteLength;
+  const blob = await cached.blob();
+  const total = blob.size;
   const start = Number(match[1]);
   const end = match[2] ? Math.min(Number(match[2]), total - 1) : total - 1;
 
@@ -68,22 +72,66 @@ async function buildRangeResponse(request, cached) {
     });
   }
 
-  const chunk = buf.slice(start, end + 1);
+  const chunk = blob.slice(start, end + 1);
   return new Response(chunk, {
     status: 206,
     statusText: "Partial Content",
     headers: {
       "Content-Type": cached.headers.get("Content-Type") || "audio/mpeg",
       "Content-Range": `bytes ${start}-${end}/${total}`,
-      "Content-Length": String(chunk.byteLength),
+      "Content-Length": String(chunk.size),
       "Accept-Ranges": "bytes"
     }
   });
 }
 
+function isRuhaniAudio(url) {
+  return url.pathname.includes("/audio/ruhani-") && url.pathname.endsWith(".mp3");
+}
+
+function queueRuhaniBackgroundCache(urlHref) {
+  if (inFlightRuhaniCaches.has(urlHref)) return;
+  inFlightRuhaniCaches.add(urlHref);
+  caches.open(RUHANI_CACHE)
+    .then(cache =>
+      cache.match(urlHref).then(existing => {
+        if (existing) return;
+        return fetch(urlHref).then(res => {
+          if (res.ok && res.status === 200) {
+            return cache.put(urlHref, res);
+          }
+        });
+      })
+    )
+    .catch(() => {})
+    .finally(() => {
+      inFlightRuhaniCaches.delete(urlHref);
+    });
+}
+
 self.addEventListener("fetch", event => {
   const { request } = event;
   const url = new URL(request.url);
+
+  // Cache Google Fonts (stale-while-revalidate) for offline typography
+  if (
+    request.method === "GET" &&
+    (url.origin === "https://fonts.googleapis.com" || url.origin === "https://fonts.gstatic.com")
+  ) {
+    event.respondWith(
+      caches.open(FONT_CACHE).then(cache =>
+        cache.match(request).then(cached => {
+          const networkPromise = fetch(request).then(res => {
+            if (res.ok) cache.put(request, res.clone());
+            return res;
+          }).catch(() => cached);
+          return cached || networkPromise;
+        })
+      )
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   if (request.method === "HEAD") {
@@ -104,6 +152,9 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       caches.match(request.url).then(cached => {
         if (cached) return buildRangeResponse(request, cached);
+        if (isRuhaniAudio(url)) {
+          event.waitUntil(Promise.resolve().then(() => queueRuhaniBackgroundCache(url.href)));
+        }
         return fetch(request);
       })
     );
@@ -121,6 +172,23 @@ self.addEventListener("fetch", event => {
           return res;
         })
         .catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  if (isRuhaniAudio(url)) {
+    event.respondWith(
+      caches.open(RUHANI_CACHE).then(cache =>
+        cache.match(url.href).then(cached => {
+          if (cached) return cached;
+          return fetch(request).then(res => {
+            if (res.ok && res.status === 200) {
+              cache.put(url.href, res.clone());
+            }
+            return res;
+          });
+        })
+      )
     );
     return;
   }

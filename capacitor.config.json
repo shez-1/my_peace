@@ -1,0 +1,13 @@
+{
+  "appId": "com.shez.peace",
+  "appName": "Peace",
+  "webDir": "www",
+  "server": {
+    "url": "https://shez-1.github.io/my_peace/",
+    "cleartext": false
+  },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force",
+    "backgroundColor": "#1b060b"
+  }
+}
