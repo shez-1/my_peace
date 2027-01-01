@@ -310,15 +310,19 @@ fs.writeFileSync(path.join(javaPkgDir, 'PeaceMediaService.java'), mediaServiceJa
 
 const mediaPluginJava = `package com.shez.peace;
 
+import android.Manifest;
+import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.os.Build;
 
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.getcapacitor.Bridge;
@@ -334,6 +338,7 @@ public class PeaceMediaPlugin extends Plugin {
     private AudioManager audioManager;
     private AudioFocusRequest focusRequest;
     private boolean noisyRegistered = false;
+    private boolean notificationPermissionRequested = false;
 
     private final AudioManager.OnAudioFocusChangeListener focusListener = focusChange -> {
         if (focusChange == AudioManager.AUDIOFOCUS_LOSS
@@ -423,6 +428,20 @@ public class PeaceMediaPlugin extends Plugin {
         if (ctx == null) {
             call.resolve();
             return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationPermissionRequested) {
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                Activity activity = getActivity();
+                if (activity != null) {
+                    notificationPermissionRequested = true;
+                    ActivityCompat.requestPermissions(
+                        activity,
+                        new String[] { Manifest.permission.POST_NOTIFICATIONS },
+                        7102
+                    );
+                }
+            }
         }
         String title = call.getString("title", "Peace");
         String artist = call.getString("artist", "Ruhani");

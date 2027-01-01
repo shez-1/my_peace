@@ -280,6 +280,33 @@
       touch-action: pan-y;
     }
 
+    .sanctuary-card.card-enter-next {
+      animation: cardSlideNext 0.22s ease-out;
+    }
+
+    .sanctuary-card.card-enter-prev {
+      animation: cardSlidePrev 0.22s ease-out;
+    }
+
+    .sanctuary-card.card-enter-fade {
+      animation: cardSoftFade 0.24s ease-out;
+    }
+
+    @keyframes cardSlideNext {
+      from { opacity: 0.4; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes cardSlidePrev {
+      from { opacity: 0.4; transform: translateX(-16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes cardSoftFade {
+      from { opacity: 0.45; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
     .card-top-row {
       display: flex;
       align-items: center;
@@ -685,14 +712,36 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 7px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
+    }
+
+    .ruhani-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .ritual-bar {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .breath-rhythm-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 0 0 12px;
     }
 
     .ruhani-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 55dvh;
+      max-height: 50dvh;
       overflow-y: auto;
       padding-right: 2px;
       scrollbar-width: thin;
@@ -707,7 +756,80 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, transform 0.16s ease;
+    }
+
+    .ruhani-item.dragging {
+      border-color: var(--gold);
+      background: rgba(74, 24, 34, 0.94);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(231, 194, 141, 0.35);
+      transform: scale(1.02);
+      position: relative;
+      z-index: 10;
+    }
+
+    .ruhani-item.excluded:not(.active-track) {
+      opacity: 0.54;
+    }
+
+    .ruhani-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .ruhani-check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(231, 194, 141, 0.32);
+      background: transparent;
+      color: transparent;
+      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .ruhani-check-btn.included {
+      background: rgba(231, 194, 141, 0.18);
+      border-color: rgba(231, 194, 141, 0.65);
+      color: var(--gold);
+    }
+
+    .ruhani-check-btn:active {
+      transform: scale(0.92);
+    }
+
+    .ruhani-drag-handle {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1;
+      padding: 6px 4px;
+      margin-right: -4px;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+      opacity: 0.65;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .ruhani-drag-handle:hover, .ruhani-item.dragging .ruhani-drag-handle {
+      color: var(--gold);
+      opacity: 1;
+    }
+
+    .ruhani-item.dragging .ruhani-drag-handle {
+      cursor: grabbing;
+    }
+
+    .ruhani-drag-handle.hidden {
+      display: none;
     }
 
     .ruhani-item.active-track {
@@ -976,7 +1098,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      body, .ambient-orb, .view, .trataka-flame, .voice-btn.playing .pulse-ring, .mini-player.playing .mini-dot {
+      body, .ambient-orb, .view, .trataka-flame, .voice-btn.playing .pulse-ring, .mini-player.playing .mini-dot,
+      .sanctuary-card.card-enter-next, .sanctuary-card.card-enter-prev, .sanctuary-card.card-enter-fade {
         transition: none !important;
         animation: none !important;
       }
@@ -1046,19 +1169,28 @@
         <h2>Our 16 Lines</h2>
         <p>A quiet shelf for in-between moments—nothing replaces saying these together.</p>
       </div>
+      <div class="ritual-bar">
+        <button class="pill-btn little-man-btn" id="guidedRitualBtn" type="button" aria-pressed="false">▶ Listen Through All 16</button>
+      </div>
       <div class="keepsake-list" id="keepsakeList"></div>
     </section>
 
     <section class="view" id="view-ruhani">
       <div class="shelf-intro">
         <h2>Ruhani</h2>
-        <p>Sufi &amp; devotional kalam for quiet moments of surrender, healing, and grace.</p>
+        <p>Tap ✓ to include songs in your mix, or drag ≡ to change the order.</p>
       </div>
       <div class="mood-filter-row" id="moodFilterRow">
         <button class="pill-btn active" type="button" data-mood="all" aria-pressed="true">All</button>
         <button class="pill-btn" type="button" data-mood="healing" aria-pressed="false">Healing</button>
         <button class="pill-btn" type="button" data-mood="grace" aria-pressed="false">Grace</button>
         <button class="pill-btn" type="button" data-mood="stillness" aria-pressed="false">Stillness</button>
+      </div>
+      <div class="ruhani-controls-row">
+        <button class="pill-btn little-man-btn" id="ruhaniPlayAllBtn" type="button" aria-pressed="false">▶ Play All (7)</button>
+        <button class="pill-btn" id="ruhaniSelectToggleBtn" type="button">Unselect All</button>
+        <button class="pill-btn" id="ruhaniRepeatBtn" type="button" aria-pressed="false">Repeat: Off</button>
+        <button class="pill-btn" id="ruhaniSleepBtn" type="button" aria-pressed="false">Sleep: Off</button>
       </div>
       <div class="ruhani-list" id="ruhaniList"></div>
     </section>
@@ -1067,7 +1199,13 @@
       <div class="stillness-card">
         <div class="chakra-tag" style="margin-bottom: 10px;">
           <span class="chakra-dot" style="background:#d93848;color:#d93848;"></span>
-          <span>Trataka &amp; 4–6 Breath</span>
+          <span id="stillnessBreathTag">Trataka &amp; 4–6 Breath</span>
+        </div>
+
+        <div class="breath-rhythm-row" id="breathRhythmRow">
+          <button class="pill-btn active" type="button" data-rhythm="4-6" aria-pressed="true">4–6 Calm</button>
+          <button class="pill-btn" type="button" data-rhythm="4-7-8" aria-pressed="false">4–7–8 Sleep</button>
+          <button class="pill-btn" type="button" data-rhythm="4-4-4-4" aria-pressed="false">4–4–4–4 Box</button>
         </div>
 
         <div class="candle-stage">
@@ -1443,8 +1581,37 @@
     };
 
     const PIN_KEY = "for_aman_pinned_idx_v1";
+    const RUHANI_ORDER_KEY = "peace_ruhani_order_v1";
+    const RUHANI_SELECTED_KEY = "peace_ruhani_selected_v1";
     const RUHANI_CACHE_NAME = "peace-ruhani-v1";
     const audioAvailabilityCache = new Map();
+
+    const BREATH_RHYTHMS = {
+      "4-6": {
+        label: "Trataka & 4–6 Breath",
+        phases: [
+          { type: "inhale", dur: 4, text: "Inhale softly…" },
+          { type: "exhale", dur: 6, text: "Exhale slowly…" }
+        ]
+      },
+      "4-7-8": {
+        label: "Trataka & 4–7–8 Sleep Breath",
+        phases: [
+          { type: "inhale", dur: 4, text: "Inhale softly…" },
+          { type: "hold-full", dur: 7, text: "Hold gently…" },
+          { type: "exhale", dur: 8, text: "Exhale slowly…" }
+        ]
+      },
+      "4-4-4-4": {
+        label: "Trataka & Box 4–4–4–4 Breath",
+        phases: [
+          { type: "inhale", dur: 4, text: "Inhale softly…" },
+          { type: "hold-full", dur: 4, text: "Hold gently…" },
+          { type: "exhale", dur: 4, text: "Exhale slowly…" },
+          { type: "hold-empty", dur: 4, text: "Rest softly…" }
+        ]
+      }
+    };
 
     function tapHaptic(ms = 10) {
       try {
@@ -1517,8 +1684,17 @@
     const miniInfoBtn = document.getElementById("miniInfoBtn");
     const miniPlayBtn = document.getElementById("miniPlayBtn");
     const miniCloseBtn = document.getElementById("miniCloseBtn");
+    const guidedRitualBtn = document.getElementById("guidedRitualBtn");
+    const ruhaniPlayAllBtn = document.getElementById("ruhaniPlayAllBtn");
+    const ruhaniSelectToggleBtn = document.getElementById("ruhaniSelectToggleBtn");
+    const ruhaniRepeatBtn = document.getElementById("ruhaniRepeatBtn");
+    const ruhaniSleepBtn = document.getElementById("ruhaniSleepBtn");
+    const stillnessBreathTag = document.getElementById("stillnessBreathTag");
 
     let currentCompanionRuhaniId = null;
+    let guidedRitualActive = false;
+    let guidedRitualTimer = null;
+    let guidedRitualIdx = 0;
 
     function getPinnedIndex() {
       try {
@@ -1648,7 +1824,90 @@
       if (metaTheme) metaTheme.setAttribute("content", mid);
     }
 
-    function renderCard(item, counterText) {
+    function updateGuidedRitualButton() {
+      if (!guidedRitualBtn) return;
+      guidedRitualBtn.classList.toggle("active", guidedRitualActive);
+      guidedRitualBtn.setAttribute("aria-pressed", String(guidedRitualActive));
+      guidedRitualBtn.textContent = guidedRitualActive
+        ? `❚❚ Stop Ritual (${guidedRitualIdx + 1} of ${CARDS.length})`
+        : "▶ Listen Through All 16";
+    }
+
+    function stopGuidedRitual(alsoStopAudio = false) {
+      if (guidedRitualTimer) {
+        clearTimeout(guidedRitualTimer);
+        guidedRitualTimer = null;
+      }
+      if (!guidedRitualActive && !alsoStopAudio) return;
+      guidedRitualActive = false;
+      updateGuidedRitualButton();
+      if (alsoStopAudio) {
+        stopAudio();
+      }
+    }
+
+    function playGuidedRitualStep(idx) {
+      if (!guidedRitualActive) return;
+      if (idx >= CARDS.length) {
+        stopGuidedRitual(true);
+        showToast("All 16 affirmations complete");
+        return;
+      }
+      guidedRitualIdx = idx;
+      updateGuidedRitualButton();
+      cardMode = "regular";
+      currentIndex = idx;
+      renderCard(CARDS[idx], `${idx + 1} of ${CARDS.length}`, idx === 0 ? "fade" : "next", true);
+
+      const src = CARDS[idx].audio;
+      probeAudioFile(src).then(ok => {
+        if (!guidedRitualActive || guidedRitualIdx !== idx) return;
+        if (!ok) {
+          guidedRitualTimer = setTimeout(() => playGuidedRitualStep(idx + 1), 2600);
+          return;
+        }
+        showVoiceButton(src);
+        voicePlayer.play().then(() => {
+          if (!guidedRitualActive || guidedRitualIdx !== idx) return;
+          voiceBtn.classList.add("playing");
+          voiceBtn.setAttribute("aria-pressed", "true");
+          voiceBtnLabel.textContent = `Ritual · ${idx + 1} of ${CARDS.length} (tap to stop)`;
+        }).catch(() => {
+          stopGuidedRitual(true);
+        });
+      });
+    }
+
+    function startGuidedRitual() {
+      tapHaptic(12);
+      if (guidedRitualActive) {
+        stopGuidedRitual(true);
+        showToast("Guided ritual paused");
+        return;
+      }
+      pauseRuhani();
+      guidedRitualActive = true;
+      guidedRitualIdx = 0;
+      switchTab("companion");
+      playGuidedRitualStep(0);
+    }
+
+    guidedRitualBtn.addEventListener("click", startGuidedRitual);
+
+    function animateCardTransition(direction) {
+      if (!direction || prefersReducedMotion) return;
+      const cls = direction === "next"
+        ? "card-enter-next"
+        : direction === "prev"
+          ? "card-enter-prev"
+          : "card-enter-fade";
+      sanctuaryCard.classList.remove("card-enter-next", "card-enter-prev", "card-enter-fade");
+      void sanctuaryCard.offsetWidth;
+      sanctuaryCard.classList.add(cls);
+    }
+
+    function renderCard(item, counterText, transitionDir = null, keepRitual = false) {
+      if (!keepRitual) stopGuidedRitual(false);
       currentVoiceLabel = item.voiceLabel || "Hear my voice";
       stopAudio();
       cardChakraDot.style.background = item.color;
@@ -1670,13 +1929,14 @@
       }
       updatePinButton();
       updateHeaderActions();
+      animateCardTransition(transitionDir);
       checkAudioAvailable(item.audio);
     }
 
-    function showRegularCard(idx) {
+    function showRegularCard(idx, transitionDir = null) {
       cardMode = "regular";
       currentIndex = (idx + CARDS.length) % CARDS.length;
-      renderCard(CARDS[currentIndex], `${currentIndex + 1} of ${CARDS.length}`);
+      renderCard(CARDS[currentIndex], `${currentIndex + 1} of ${CARDS.length}`, transitionDir);
     }
 
     function showLittleManCard() {
@@ -1684,12 +1944,17 @@
       switchTab("companion");
       if (alreadyLoaded) return;
       cardMode = "littleMan";
-      renderCard(LITTLE_MAN_NOTE, "From your little man");
+      renderCard(LITTLE_MAN_NOTE, "From your little man", "fade");
     }
 
     voiceBtn.addEventListener("click", () => {
       if (!voicePlayer.src) return;
       tapHaptic(10);
+      if (guidedRitualActive) {
+        stopGuidedRitual(true);
+        showToast("Guided ritual stopped");
+        return;
+      }
       if (!voicePlayer.paused) {
         stopAudio();
       } else {
@@ -1704,24 +1969,38 @@
       }
     });
 
-    voicePlayer.addEventListener("ended", stopAudio);
+    voicePlayer.addEventListener("ended", () => {
+      if (guidedRitualActive) {
+        voiceBtn.classList.remove("playing");
+        voiceBtnLabel.textContent = `Breathing… (${guidedRitualIdx + 1} of ${CARDS.length})`;
+        guidedRitualTimer = setTimeout(() => {
+          playGuidedRitualStep(guidedRitualIdx + 1);
+        }, 2500);
+      } else {
+        stopAudio();
+      }
+    });
     voicePlayer.addEventListener("error", () => {
       if (!voicePlayer.getAttribute("src")) return;
+      if (guidedRitualActive) {
+        guidedRitualTimer = setTimeout(() => playGuidedRitualStep(guidedRitualIdx + 1), 1500);
+        return;
+      }
       stopAudio();
       hideVoiceButton();
     });
 
     document.getElementById("prevCardBtn").addEventListener("click", () => {
-      showRegularCard(currentIndex - 1);
+      showRegularCard(currentIndex - 1, "prev");
     });
 
     document.getElementById("nextCardBtn").addEventListener("click", () => {
-      showRegularCard(currentIndex + 1);
+      showRegularCard(currentIndex + 1, "next");
     });
 
     document.getElementById("brandHomeBtn").addEventListener("click", () => {
       switchTab("companion");
-      showRegularCard(currentIndex);
+      showRegularCard(currentIndex, "fade");
     });
 
     littleManBtn.addEventListener("click", () => {
@@ -1735,7 +2014,7 @@
       cardMode = "reminder";
       const item = REMINDERS[reminderIndex % REMINDERS.length];
       reminderIndex++;
-      renderCard(item, "A note from me");
+      renderCard(item, "A note from me", "fade");
     });
 
     companionKalamBtn.addEventListener("click", () => {
@@ -1744,7 +2023,7 @@
       activeMood = "all";
       syncMoodPills();
       switchTab("ruhani");
-      playRuhaniById(currentCompanionRuhaniId, true);
+      playRuhaniById(currentCompanionRuhaniId, { scrollIntoView: true, forcePlay: true });
     });
 
     let touchStartX = 0;
@@ -1763,7 +2042,7 @@
       touchStartX = 0;
       touchStartY = 0;
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        showRegularCard(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+        showRegularCard(dx < 0 ? currentIndex + 1 : currentIndex - 1, dx < 0 ? "next" : "prev");
       }
     }, { passive: true });
 
@@ -1771,8 +2050,8 @@
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const companionActive = document.getElementById("view-companion").classList.contains("active");
       if (!companionActive) return;
-      if (e.key === "ArrowLeft") showRegularCard(currentIndex - 1);
-      else if (e.key === "ArrowRight") showRegularCard(currentIndex + 1);
+      if (e.key === "ArrowLeft") showRegularCard(currentIndex - 1, "prev");
+      else if (e.key === "ArrowRight") showRegularCard(currentIndex + 1, "next");
     });
 
     const keepsakeList = document.getElementById("keepsakeList");
@@ -1885,14 +2164,85 @@
       });
     });
 
-    // --- Ruhani Sufi Player, Mini-Player & Offline Cache ---
+    // --- Ruhani Sufi Player, Drag-to-Reorder, Play All, Repeat, Sleep Timer & Offline Cache ---
     const ruhaniList = document.getElementById("ruhaniList");
     let activeMood = "all";
-    let currentRuhaniIndex = -1;
-    let ruhaniAutoPlayNext = false;
+    let currentRuhaniId = null;
+    let playAllMode = false;
+    let repeatMode = "off"; // "off" | "all" | "one"
+    let sleepMode = "off";  // "off" | "15" | "30" | "end"
+    let sleepEndsAt = 0;
+    let sleepCheckInterval = null;
+    let fadeRafId = null;
     let isSeekingRuhani = false;
     const ruhaniCardNodes = new Map();
     const cachedRuhaniUrls = new Set();
+
+    function loadSavedRuhaniOrder() {
+      try {
+        const raw = localStorage.getItem(RUHANI_ORDER_KEY);
+        if (!raw) return RUHANI_TRACKS.slice();
+        const ids = JSON.parse(raw);
+        if (!Array.isArray(ids)) return RUHANI_TRACKS.slice();
+        const byId = new Map(RUHANI_TRACKS.map(t => [t.id, t]));
+        const ordered = [];
+        ids.forEach(id => {
+          if (byId.has(id)) {
+            ordered.push(byId.get(id));
+            byId.delete(id);
+          }
+        });
+        byId.forEach(t => ordered.push(t));
+        return ordered;
+      } catch {
+        return RUHANI_TRACKS.slice();
+      }
+    }
+
+    let ruhaniOrder = loadSavedRuhaniOrder();
+
+    function loadSavedRuhaniSelected() {
+      try {
+        const raw = localStorage.getItem(RUHANI_SELECTED_KEY);
+        if (!raw) return new Set(RUHANI_TRACKS.map(t => t.id));
+        const ids = JSON.parse(raw);
+        if (!Array.isArray(ids)) return new Set(RUHANI_TRACKS.map(t => t.id));
+        const valid = new Set(RUHANI_TRACKS.map(t => t.id));
+        return new Set(ids.filter(id => valid.has(id)));
+      } catch {
+        return new Set(RUHANI_TRACKS.map(t => t.id));
+      }
+    }
+
+    let selectedRuhaniIds = loadSavedRuhaniSelected();
+
+    function saveRuhaniOrder() {
+      try {
+        localStorage.setItem(RUHANI_ORDER_KEY, JSON.stringify(ruhaniOrder.map(t => t.id)));
+      } catch {}
+    }
+
+    function saveRuhaniSelected() {
+      try {
+        localStorage.setItem(RUHANI_SELECTED_KEY, JSON.stringify(Array.from(selectedRuhaniIds)));
+      } catch {}
+    }
+
+    function getCurrentRuhaniTrack() {
+      return currentRuhaniId ? ruhaniOrder.find(t => t.id === currentRuhaniId) || null : null;
+    }
+
+    function getVisibleRuhaniTracks() {
+      if (activeMood === "all") return ruhaniOrder;
+      const filtered = ruhaniOrder.filter(t => t.mood === activeMood);
+      return filtered.length ? filtered : ruhaniOrder;
+    }
+
+    function getActiveRuhaniQueue() {
+      const visible = getVisibleRuhaniTracks();
+      const selected = visible.filter(t => selectedRuhaniIds.has(t.id));
+      return selected;
+    }
 
     function formatTime(sec) {
       if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -1902,6 +2252,38 @@
       return `${m}:${s < 10 ? "0" : ""}${s}`;
     }
 
+    function cancelVolumeFade() {
+      if (fadeRafId !== null) {
+        cancelAnimationFrame(fadeRafId);
+        fadeRafId = null;
+      }
+    }
+
+    function fadeOutAndPause(durationMs = 220, onDone) {
+      cancelVolumeFade();
+      if (ruhaniPlayer.paused || durationMs <= 0) {
+        ruhaniPlayer.pause();
+        ruhaniPlayer.volume = 1;
+        if (onDone) onDone();
+        return;
+      }
+      const startVol = ruhaniPlayer.volume;
+      const startTime = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - startTime) / durationMs);
+        ruhaniPlayer.volume = Math.max(0, startVol * (1 - p));
+        if (p < 1 && !ruhaniPlayer.paused) {
+          fadeRafId = requestAnimationFrame(step);
+        } else {
+          fadeRafId = null;
+          ruhaniPlayer.pause();
+          ruhaniPlayer.volume = 1;
+          if (onDone) onDone();
+        }
+      }
+      fadeRafId = requestAnimationFrame(step);
+    }
+
     function getNativePeaceMedia() {
       return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PeaceMedia
         ? window.Capacitor.Plugins.PeaceMedia
@@ -1909,7 +2291,7 @@
     }
 
     function syncNativeAndMediaSession(isPlaying) {
-      const track = currentRuhaniIndex >= 0 ? RUHANI_TRACKS[currentRuhaniIndex] : null;
+      const track = getCurrentRuhaniTrack();
       const nativeMedia = getNativePeaceMedia();
 
       if ("mediaSession" in navigator) {
@@ -1946,40 +2328,148 @@
       }
     }
 
+    function updateRuhaniControlPills() {
+      const visible = getVisibleRuhaniTracks();
+      const selectedCount = visible.filter(t => selectedRuhaniIds.has(t.id)).length;
+      const allSelected = visible.length > 0 && selectedCount === visible.length;
+      const isPlaying = Boolean(currentRuhaniId) && !ruhaniPlayer.paused && !ruhaniPlayer.ended;
+
+      ruhaniPlayAllBtn.classList.toggle("active", playAllMode && isPlaying);
+      ruhaniPlayAllBtn.setAttribute("aria-pressed", String(playAllMode && isPlaying));
+      if (playAllMode && isPlaying) {
+        ruhaniPlayAllBtn.textContent = `❚❚ Playing (${selectedCount})`;
+      } else if (allSelected) {
+        ruhaniPlayAllBtn.textContent = `▶ Play All (${selectedCount})`;
+      } else {
+        ruhaniPlayAllBtn.textContent = `▶ Play Mix (${selectedCount})`;
+      }
+
+      if (ruhaniSelectToggleBtn) {
+        ruhaniSelectToggleBtn.textContent = allSelected ? "Unselect All" : "Select All";
+      }
+
+      const repeatLabels = {
+        off: "Repeat: Off",
+        all: "Repeat: Mix ↻",
+        one: "Repeat: One ↻1"
+      };
+      ruhaniRepeatBtn.textContent = repeatLabels[repeatMode] || "Repeat: Off";
+      ruhaniRepeatBtn.classList.toggle("active", repeatMode !== "off");
+      ruhaniRepeatBtn.setAttribute("aria-pressed", String(repeatMode !== "off"));
+
+      if (sleepMode === "off") {
+        ruhaniSleepBtn.textContent = "Sleep: Off";
+        ruhaniSleepBtn.classList.remove("active");
+        ruhaniSleepBtn.setAttribute("aria-pressed", "false");
+      } else if (sleepMode === "end") {
+        ruhaniSleepBtn.textContent = "Sleep: End of track";
+        ruhaniSleepBtn.classList.add("active");
+        ruhaniSleepBtn.setAttribute("aria-pressed", "true");
+      } else {
+        const remMin = Math.max(1, Math.ceil((sleepEndsAt - Date.now()) / 60000));
+        ruhaniSleepBtn.textContent = `Sleep: ${remMin}m`;
+        ruhaniSleepBtn.classList.add("active");
+        ruhaniSleepBtn.setAttribute("aria-pressed", "true");
+      }
+    }
+
+    function clearSleepTimer() {
+      sleepMode = "off";
+      sleepEndsAt = 0;
+      if (sleepCheckInterval) {
+        clearInterval(sleepCheckInterval);
+        sleepCheckInterval = null;
+      }
+      updateRuhaniControlPills();
+    }
+
+    function cycleSleepTimer() {
+      tapHaptic(8);
+      if (sleepCheckInterval) {
+        clearInterval(sleepCheckInterval);
+        sleepCheckInterval = null;
+      }
+      if (sleepMode === "off") {
+        sleepMode = "15";
+        sleepEndsAt = Date.now() + 15 * 60 * 1000;
+        showToast("Sleep timer set for 15 minutes");
+      } else if (sleepMode === "15") {
+        sleepMode = "30";
+        sleepEndsAt = Date.now() + 30 * 60 * 1000;
+        showToast("Sleep timer set for 30 minutes");
+      } else if (sleepMode === "30") {
+        sleepMode = "end";
+        sleepEndsAt = 0;
+        showToast("Will pause gently after this track");
+      } else {
+        sleepMode = "off";
+        sleepEndsAt = 0;
+      }
+
+      if (sleepMode === "15" || sleepMode === "30") {
+        sleepCheckInterval = setInterval(() => {
+          if (Date.now() >= sleepEndsAt) {
+            clearSleepTimer();
+            if (!ruhaniPlayer.paused) {
+              playAllMode = false;
+              fadeOutAndPause(4000, () => {
+                updateRuhaniUI();
+                syncNativeAndMediaSession(false);
+                const nativeMedia = getNativePeaceMedia();
+                if (nativeMedia) {
+                  try { nativeMedia.stopPlayback().catch(() => {}); } catch {}
+                }
+              });
+            }
+          } else {
+            updateRuhaniControlPills();
+          }
+        }, 5000);
+      }
+      updateRuhaniControlPills();
+    }
+
     function updateMiniPlayerVisibility() {
       const ruhaniActive = document.getElementById("view-ruhani").classList.contains("active");
-      const hasTrack = currentRuhaniIndex >= 0;
+      const track = getCurrentRuhaniTrack();
+      const hasTrack = Boolean(track);
       const showMini = hasTrack && !ruhaniActive;
       miniPlayer.classList.toggle("hidden", !showMini);
       const playing = hasTrack && !ruhaniPlayer.paused && !ruhaniPlayer.ended;
       miniPlayer.classList.toggle("playing", playing);
       miniPlayBtn.textContent = playing ? "❚❚" : "▶";
-      if (hasTrack) {
-        const track = RUHANI_TRACKS[currentRuhaniIndex];
+      if (track) {
         miniTitle.textContent = track.title;
         miniSub.textContent = track.artist;
       }
     }
 
     function updateRuhaniUI() {
-      const playing = currentRuhaniIndex >= 0 && !ruhaniPlayer.paused && !ruhaniPlayer.ended;
-      RUHANI_TRACKS.forEach((track, idx) => {
+      const playing = Boolean(currentRuhaniId) && !ruhaniPlayer.paused && !ruhaniPlayer.ended;
+      ruhaniOrder.forEach(track => {
         const nodes = ruhaniCardNodes.get(track.id);
         if (!nodes) return;
-        const isCurrent = idx === currentRuhaniIndex;
+        const isCurrent = track.id === currentRuhaniId;
+        const isIncluded = selectedRuhaniIds.has(track.id);
         nodes.card.classList.toggle("active-track", isCurrent);
         nodes.card.classList.toggle("playing", isCurrent && playing);
+        nodes.card.classList.toggle("excluded", !isIncluded);
         nodes.playBtn.textContent = isCurrent && playing ? "❚❚" : "▶";
         nodes.playBtn.setAttribute("aria-pressed", String(isCurrent && playing));
         nodes.playBtn.setAttribute("aria-label", isCurrent && playing ? `Pause ${track.title}` : `Play ${track.title}`);
+        nodes.checkBtn.classList.toggle("included", isIncluded);
+        nodes.checkBtn.textContent = isIncluded ? "✓" : "";
+        nodes.checkBtn.setAttribute("aria-pressed", String(isIncluded));
+        nodes.checkBtn.setAttribute("aria-label", isIncluded ? `Remove ${track.title} from mix` : `Include ${track.title} in mix`);
         nodes.cachedDot.textContent = cachedRuhaniUrls.has(track.audio) ? "· ✓ offline" : "";
       });
+      updateRuhaniControlPills();
       updateMiniPlayerVisibility();
     }
 
     function updateRuhaniProgressUI() {
-      if (currentRuhaniIndex < 0) return;
-      const track = RUHANI_TRACKS[currentRuhaniIndex];
+      const track = getCurrentRuhaniTrack();
+      if (!track) return;
       const nodes = ruhaniCardNodes.get(track.id);
       const dur = ruhaniPlayer.duration;
       const cur = ruhaniPlayer.currentTime || 0;
@@ -1994,36 +2484,58 @@
       }
     }
 
-    function pauseRuhani() {
-      if (currentRuhaniIndex < 0) return;
-      ruhaniPlayer.pause();
-      updateRuhaniUI();
-      syncNativeAndMediaSession(false);
+    function pauseRuhani(fadeMs = 220) {
+      if (!currentRuhaniId) return;
+      fadeOutAndPause(fadeMs, () => {
+        updateRuhaniUI();
+        syncNativeAndMediaSession(false);
+      });
     }
 
     function stopRuhani() {
+      cancelVolumeFade();
       ruhaniPlayer.pause();
+      ruhaniPlayer.volume = 1;
       ruhaniPlayer.removeAttribute("src");
-      currentRuhaniIndex = -1;
+      currentRuhaniId = null;
+      playAllMode = false;
+      clearSleepTimer();
       miniProgressBar.style.width = "0%";
       updateRuhaniUI();
       syncNativeAndMediaSession(false);
     }
 
-    function playRuhaniIndex(idx, scrollIntoView = false) {
-      if (idx < 0 || idx >= RUHANI_TRACKS.length) return;
-      const track = RUHANI_TRACKS[idx];
-      const sameTrack = idx === currentRuhaniIndex && ruhaniPlayer.getAttribute("src") === track.audio;
+    function playRuhaniById(id, options = {}) {
+      const { scrollIntoView = false, forcePlay = false, keepPlayAll = false } = options;
+      const track = ruhaniOrder.find(t => t.id === id);
+      if (!track) return;
 
-      stopAudio();
+      cancelVolumeFade();
+      ruhaniPlayer.volume = 1;
+      const sameTrack = track.id === currentRuhaniId && ruhaniPlayer.getAttribute("src") === track.audio;
 
-      if (sameTrack) {
-        if (!ruhaniPlayer.paused) {
-          pauseRuhani();
+      stopGuidedRitual(true);
+
+      if (sameTrack && !ruhaniPlayer.paused) {
+        if (forcePlay) {
+          if (scrollIntoView) {
+            const nodes = ruhaniCardNodes.get(track.id);
+            if (nodes) nodes.card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+          updateRuhaniUI();
           return;
         }
-      } else {
-        currentRuhaniIndex = idx;
+        playAllMode = false;
+        pauseRuhani(220);
+        return;
+      }
+
+      if (!keepPlayAll) {
+        playAllMode = false;
+      }
+
+      if (!sameTrack) {
+        currentRuhaniId = track.id;
         ruhaniPlayer.src = track.audio;
         ruhaniPlayer.currentTime = 0;
       }
@@ -2049,9 +2561,21 @@
       });
     }
 
-    function playRuhaniById(id, scrollIntoView = false) {
-      const idx = RUHANI_TRACKS.findIndex(t => t.id === id);
-      if (idx >= 0) playRuhaniIndex(idx, scrollIntoView);
+    function stepRuhaniTrack(delta, wrap = true) {
+      let queue = getActiveRuhaniQueue();
+      if (!queue.length) queue = getVisibleRuhaniTracks();
+      if (!queue.length) return false;
+      const curPos = queue.findIndex(t => t.id === currentRuhaniId);
+      let nextPos = curPos < 0 ? 0 : curPos + delta;
+      if (nextPos >= queue.length) {
+        if (!wrap) return false;
+        nextPos = 0;
+      } else if (nextPos < 0) {
+        if (!wrap) return false;
+        nextPos = queue.length - 1;
+      }
+      playRuhaniById(queue[nextPos].id, { scrollIntoView: true, forcePlay: true, keepPlayAll: playAllMode });
+      return true;
     }
 
     function syncMoodPills() {
@@ -2060,11 +2584,13 @@
         btn.classList.toggle("active", selected);
         btn.setAttribute("aria-pressed", String(selected));
       });
-      RUHANI_TRACKS.forEach(track => {
+      const showHandles = activeMood === "all";
+      ruhaniOrder.forEach(track => {
         const nodes = ruhaniCardNodes.get(track.id);
         if (!nodes) return;
         const visible = activeMood === "all" || track.mood === activeMood;
         nodes.card.style.display = visible ? "" : "none";
+        nodes.dragHandle.classList.toggle("hidden", !showHandles);
       });
     }
 
@@ -2075,27 +2601,116 @@
         const keys = await cache.keys();
         const keyUrls = new Set(keys.map(r => r.url));
         cachedRuhaniUrls.clear();
-        RUHANI_TRACKS.forEach(track => {
+        ruhaniOrder.forEach(track => {
           const absUrl = new URL(track.audio, location.href).href;
           if (keyUrls.has(absUrl)) cachedRuhaniUrls.add(track.audio);
         });
         updateRuhaniUI();
         const saveAllBtn = document.getElementById("saveAllRuhaniBtn");
         if (saveAllBtn && !saveAllBtn.disabled) {
-          saveAllBtn.textContent = cachedRuhaniUrls.size === RUHANI_TRACKS.length
+          saveAllBtn.textContent = cachedRuhaniUrls.size === ruhaniOrder.length
             ? "✓ All 7 saved offline"
             : "↓ Save all 7 for offline";
         }
       } catch {}
     }
 
+    // Pointer-event drag-to-reorder (works smoothly on Samsung Fold touch + desktop mouse)
+    function attachDragReorder(handle, card, trackId) {
+      let dragging = false;
+      let activePointerId = null;
+      let autoScrollRaf = null;
+      let lastClientY = 0;
+
+      function stopAutoScroll() {
+        if (autoScrollRaf !== null) {
+          cancelAnimationFrame(autoScrollRaf);
+          autoScrollRaf = null;
+        }
+      }
+
+      function tickAutoScroll() {
+        if (!dragging) return;
+        const rect = ruhaniList.getBoundingClientRect();
+        const edge = 46;
+        if (lastClientY < rect.top + edge) {
+          ruhaniList.scrollTop -= 6;
+        } else if (lastClientY > rect.bottom - edge) {
+          ruhaniList.scrollTop += 6;
+        }
+        autoScrollRaf = requestAnimationFrame(tickAutoScroll);
+      }
+
+      function finishDrag() {
+        if (!dragging) return;
+        dragging = false;
+        stopAutoScroll();
+        card.classList.remove("dragging");
+        if (activePointerId !== null) {
+          try { handle.releasePointerCapture(activePointerId); } catch {}
+          activePointerId = null;
+        }
+        // Sync ruhaniOrder array from current DOM card order
+        const domIds = Array.from(ruhaniList.querySelectorAll(".ruhani-item"))
+          .map(el => el.dataset.trackId)
+          .filter(Boolean);
+        const byId = new Map(ruhaniOrder.map(t => [t.id, t]));
+        ruhaniOrder = domIds.map(id => byId.get(id)).filter(Boolean);
+        saveRuhaniOrder();
+      }
+
+      handle.addEventListener("pointerdown", e => {
+        if (activeMood !== "all") return;
+        e.preventDefault();
+        dragging = true;
+        activePointerId = e.pointerId;
+        lastClientY = e.clientY;
+        tapHaptic(14);
+        card.classList.add("dragging");
+        try { handle.setPointerCapture(e.pointerId); } catch {}
+        stopAutoScroll();
+        autoScrollRaf = requestAnimationFrame(tickAutoScroll);
+      });
+
+      handle.addEventListener("pointermove", e => {
+        if (!dragging || e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        lastClientY = e.clientY;
+
+        const siblings = Array.from(ruhaniList.querySelectorAll(".ruhani-item"))
+          .filter(el => el !== card && el.style.display !== "none");
+
+        for (const sib of siblings) {
+          const r = sib.getBoundingClientRect();
+          const insideX = e.clientX >= r.left && e.clientX <= r.right;
+          const insideY = e.clientY >= r.top && e.clientY <= r.bottom;
+          if (insideX && insideY) {
+            const items = Array.from(ruhaniList.querySelectorAll(".ruhani-item"));
+            const cardIdx = items.indexOf(card);
+            const sibIdx = items.indexOf(sib);
+            if (cardIdx < sibIdx) {
+              ruhaniList.insertBefore(card, sib.nextSibling);
+            } else if (cardIdx > sibIdx) {
+              ruhaniList.insertBefore(card, sib);
+            }
+            tapHaptic(6);
+            break;
+          }
+        }
+      });
+
+      handle.addEventListener("pointerup", finishDrag);
+      handle.addEventListener("pointercancel", finishDrag);
+    }
+
     function buildRuhaniList() {
       ruhaniList.textContent = "";
       ruhaniCardNodes.clear();
 
-      RUHANI_TRACKS.forEach((track, idx) => {
+      ruhaniOrder.forEach(track => {
         const card = document.createElement("div");
         card.className = "ruhani-item";
+        card.dataset.trackId = track.id;
 
         const head = document.createElement("div");
         head.className = "ruhani-head";
@@ -2108,7 +2723,7 @@
         playBtn.setAttribute("aria-label", `Play ${track.title}`);
         playBtn.addEventListener("click", () => {
           tapHaptic(10);
-          playRuhaniIndex(idx);
+          playRuhaniById(track.id);
         });
 
         const meta = document.createElement("div");
@@ -2127,7 +2742,37 @@
         subEl.append(subText, cachedDot);
 
         meta.append(titleEl, subEl);
-        head.append(playBtn, meta);
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.className = "ruhani-check-btn included";
+        checkBtn.textContent = "✓";
+        checkBtn.title = "Include in Play Mix";
+        checkBtn.setAttribute("aria-pressed", "true");
+        checkBtn.addEventListener("click", () => {
+          tapHaptic(8);
+          if (selectedRuhaniIds.has(track.id)) {
+            selectedRuhaniIds.delete(track.id);
+          } else {
+            selectedRuhaniIds.add(track.id);
+          }
+          saveRuhaniSelected();
+          updateRuhaniUI();
+        });
+
+        const dragHandle = document.createElement("button");
+        dragHandle.type = "button";
+        dragHandle.className = "ruhani-drag-handle";
+        dragHandle.textContent = "≡";
+        dragHandle.title = "Drag to reorder";
+        dragHandle.setAttribute("aria-label", `Drag to reorder ${track.title}`);
+        attachDragReorder(dragHandle, card, track.id);
+
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "ruhani-card-actions";
+        actionsWrap.append(checkBtn, dragHandle);
+
+        head.append(playBtn, meta, actionsWrap);
 
         const quoteEl = document.createElement("p");
         quoteEl.className = "ruhani-quote";
@@ -2145,13 +2790,13 @@
         seek.setAttribute("aria-label", `Seek ${track.title}`);
         seek.addEventListener("input", () => {
           isSeekingRuhani = true;
-          if (idx === currentRuhaniIndex && Number.isFinite(ruhaniPlayer.duration) && ruhaniPlayer.duration > 0) {
+          if (track.id === currentRuhaniId && Number.isFinite(ruhaniPlayer.duration) && ruhaniPlayer.duration > 0) {
             const targetSec = (Number(seek.value) / 1000) * ruhaniPlayer.duration;
             curTime.textContent = formatTime(targetSec);
           }
         });
         seek.addEventListener("change", () => {
-          if (idx === currentRuhaniIndex && Number.isFinite(ruhaniPlayer.duration) && ruhaniPlayer.duration > 0) {
+          if (track.id === currentRuhaniId && Number.isFinite(ruhaniPlayer.duration) && ruhaniPlayer.duration > 0) {
             ruhaniPlayer.currentTime = (Number(seek.value) / 1000) * ruhaniPlayer.duration;
           }
           isSeekingRuhani = false;
@@ -2169,24 +2814,12 @@
         card.append(head, quoteEl, progressWrap);
         ruhaniList.appendChild(card);
 
-        ruhaniCardNodes.set(track.id, { card, playBtn, cachedDot, seek, curTime, durTime });
+        ruhaniCardNodes.set(track.id, { card, playBtn, checkBtn, cachedDot, dragHandle, seek, curTime, durTime });
       });
 
       const footerRow = document.createElement("div");
       footerRow.className = "ruhani-footer-row";
-
-      const autoNextBtn = document.createElement("button");
-      autoNextBtn.type = "button";
-      autoNextBtn.className = "pill-btn";
-      autoNextBtn.textContent = "Auto-play next: Off";
-      autoNextBtn.setAttribute("aria-pressed", "false");
-      autoNextBtn.addEventListener("click", () => {
-        tapHaptic(8);
-        ruhaniAutoPlayNext = !ruhaniAutoPlayNext;
-        autoNextBtn.classList.toggle("active", ruhaniAutoPlayNext);
-        autoNextBtn.setAttribute("aria-pressed", String(ruhaniAutoPlayNext));
-        autoNextBtn.textContent = ruhaniAutoPlayNext ? "Auto-play next: On" : "Auto-play next: Off";
-      });
+      footerRow.style.justifyContent = "center";
 
       const saveAllBtn = document.createElement("button");
       saveAllBtn.type = "button";
@@ -2207,9 +2840,9 @@
         let saved = 0;
         try {
           const cache = await caches.open(RUHANI_CACHE_NAME);
-          for (let i = 0; i < RUHANI_TRACKS.length; i++) {
-            const track = RUHANI_TRACKS[i];
-            saveAllBtn.textContent = `Saving ${i + 1} of ${RUHANI_TRACKS.length}…`;
+          for (let i = 0; i < ruhaniOrder.length; i++) {
+            const track = ruhaniOrder[i];
+            saveAllBtn.textContent = `Saving ${i + 1} of ${ruhaniOrder.length}…`;
             const absUrl = new URL(track.audio, location.href).href;
             const existing = await cache.match(absUrl);
             if (!existing) {
@@ -2229,31 +2862,83 @@
         }
       });
 
-      footerRow.append(autoNextBtn, saveAllBtn);
+      footerRow.append(saveAllBtn);
       ruhaniList.appendChild(footerRow);
     }
+
+    ruhaniPlayAllBtn.addEventListener("click", () => {
+      tapHaptic(12);
+      const isPlaying = Boolean(currentRuhaniId) && !ruhaniPlayer.paused && !ruhaniPlayer.ended;
+      if (playAllMode && isPlaying) {
+        playAllMode = false;
+        pauseRuhani(220);
+        return;
+      }
+      const queue = getActiveRuhaniQueue();
+      if (!queue.length) {
+        showToast("Tap ○ on any track to add it to your mix");
+        return;
+      }
+      playAllMode = true;
+      const targetId = currentRuhaniId && queue.some(t => t.id === currentRuhaniId)
+        ? currentRuhaniId
+        : queue[0].id;
+      playRuhaniById(targetId, { scrollIntoView: true, forcePlay: true, keepPlayAll: true });
+    });
+
+    ruhaniSelectToggleBtn.addEventListener("click", () => {
+      tapHaptic(8);
+      const visible = getVisibleRuhaniTracks();
+      const allSelected = visible.length > 0 && visible.every(t => selectedRuhaniIds.has(t.id));
+      if (allSelected) {
+        visible.forEach(t => selectedRuhaniIds.delete(t.id));
+        showToast("Unselected tracks — tap ○ to pick your mix");
+      } else {
+        visible.forEach(t => selectedRuhaniIds.add(t.id));
+        showToast("All tracks included in your mix");
+      }
+      saveRuhaniSelected();
+      updateRuhaniUI();
+    });
+
+    ruhaniRepeatBtn.addEventListener("click", () => {
+      tapHaptic(8);
+      if (repeatMode === "off") {
+        repeatMode = "all";
+        showToast("Repeating your mix");
+      } else if (repeatMode === "all") {
+        repeatMode = "one";
+        showToast("Repeating current track");
+      } else {
+        repeatMode = "off";
+      }
+      updateRuhaniControlPills();
+    });
+
+    ruhaniSleepBtn.addEventListener("click", cycleSleepTimer);
 
     document.querySelectorAll("#moodFilterRow [data-mood]").forEach(btn => {
       btn.addEventListener("click", () => {
         tapHaptic(8);
         activeMood = btn.dataset.mood;
         syncMoodPills();
+        updateRuhaniControlPills();
       });
     });
 
     miniInfoBtn.addEventListener("click", () => {
       tapHaptic(8);
       switchTab("ruhani");
-      if (currentRuhaniIndex >= 0) {
-        const nodes = ruhaniCardNodes.get(RUHANI_TRACKS[currentRuhaniIndex].id);
+      if (currentRuhaniId) {
+        const nodes = ruhaniCardNodes.get(currentRuhaniId);
         if (nodes) nodes.card.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     });
 
     miniPlayBtn.addEventListener("click", () => {
-      if (currentRuhaniIndex < 0) return;
+      if (!currentRuhaniId) return;
       tapHaptic(10);
-      playRuhaniIndex(currentRuhaniIndex);
+      playRuhaniById(currentRuhaniId, { keepPlayAll: playAllMode });
     });
 
     miniCloseBtn.addEventListener("click", () => {
@@ -2272,32 +2957,45 @@
       syncNativeAndMediaSession(false);
     });
     ruhaniPlayer.addEventListener("ended", () => {
-      if (ruhaniAutoPlayNext && currentRuhaniIndex >= 0) {
-        playRuhaniIndex((currentRuhaniIndex + 1) % RUHANI_TRACKS.length);
-      } else {
+      if (sleepMode === "end") {
+        clearSleepTimer();
+        playAllMode = false;
         updateRuhaniUI();
         syncNativeAndMediaSession(false);
+        return;
       }
+      if (repeatMode === "one" && currentRuhaniId) {
+        ruhaniPlayer.currentTime = 0;
+        ruhaniPlayer.play().catch(() => {});
+        return;
+      }
+      if (repeatMode === "all") {
+        stepRuhaniTrack(1, true);
+        return;
+      }
+      if (playAllMode) {
+        const moved = stepRuhaniTrack(1, false);
+        if (!moved) {
+          playAllMode = false;
+          updateRuhaniUI();
+          syncNativeAndMediaSession(false);
+        }
+        return;
+      }
+      updateRuhaniUI();
+      syncNativeAndMediaSession(false);
     });
 
     if ("mediaSession" in navigator) {
       try {
         navigator.mediaSession.setActionHandler("play", () => {
-          if (currentRuhaniIndex >= 0) playRuhaniIndex(currentRuhaniIndex);
+          if (currentRuhaniId) playRuhaniById(currentRuhaniId, { forcePlay: true, keepPlayAll: playAllMode });
         });
-        navigator.mediaSession.setActionHandler("pause", pauseRuhani);
-        navigator.mediaSession.setActionHandler("previoustrack", () => {
-          if (currentRuhaniIndex >= 0) {
-            playRuhaniIndex((currentRuhaniIndex - 1 + RUHANI_TRACKS.length) % RUHANI_TRACKS.length);
-          }
-        });
-        navigator.mediaSession.setActionHandler("nexttrack", () => {
-          if (currentRuhaniIndex >= 0) {
-            playRuhaniIndex((currentRuhaniIndex + 1) % RUHANI_TRACKS.length);
-          }
-        });
+        navigator.mediaSession.setActionHandler("pause", () => pauseRuhani(180));
+        navigator.mediaSession.setActionHandler("previoustrack", () => stepRuhaniTrack(-1, true));
+        navigator.mediaSession.setActionHandler("nexttrack", () => stepRuhaniTrack(1, true));
         navigator.mediaSession.setActionHandler("seekto", details => {
-          if (details && Number.isFinite(details.seekTime) && currentRuhaniIndex >= 0) {
+          if (details && Number.isFinite(details.seekTime) && currentRuhaniId) {
             ruhaniPlayer.currentTime = details.seekTime;
             updateRuhaniProgressUI();
           }
@@ -2308,21 +3006,13 @@
     // Native Android bridge hooks (lock-screen controls, AudioFocus, Back gesture)
     window.__peaceControl = {
       togglePlay: () => {
-        if (currentRuhaniIndex >= 0) playRuhaniIndex(currentRuhaniIndex);
+        if (currentRuhaniId) playRuhaniById(currentRuhaniId, { keepPlayAll: playAllMode });
       },
-      nextTrack: () => {
-        if (currentRuhaniIndex >= 0) {
-          playRuhaniIndex((currentRuhaniIndex + 1) % RUHANI_TRACKS.length);
-        }
-      },
-      prevTrack: () => {
-        if (currentRuhaniIndex >= 0) {
-          playRuhaniIndex((currentRuhaniIndex - 1 + RUHANI_TRACKS.length) % RUHANI_TRACKS.length);
-        }
-      },
+      nextTrack: () => stepRuhaniTrack(1, true),
+      prevTrack: () => stepRuhaniTrack(-1, true),
       pauseAll: () => {
-        stopAudio();
-        pauseRuhani();
+        stopGuidedRitual(true);
+        pauseRuhani(120);
       },
       handleBack: () => {
         const companionActive = document.getElementById("view-companion").classList.contains("active");
@@ -2331,14 +3021,14 @@
           return true;
         }
         if (cardMode !== "regular") {
-          showRegularCard(currentIndex);
+          showRegularCard(currentIndex, "fade");
           return true;
         }
         return false;
       }
     };
 
-    // --- Stillness Wake Lock ---
+    // --- Stillness Wake Lock & Multi-Rhythm Breath Loop ---
     let stillnessWakeLock = null;
     async function syncStillnessWakeLock() {
       const stillnessActive = document.getElementById("view-stillness").classList.contains("active");
@@ -2362,25 +3052,33 @@
 
     const breathCue = document.getElementById("breathCue");
     const breathHalo = document.getElementById("breathHalo");
+    let activeBreathRhythm = "4-6";
     let breathStart = performance.now();
     let breathRafId = null;
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function syncBreath(now) {
-      const t = ((now - breathStart) % 10000) / 1000;
-      let nextText;
-      let scale;
-      if (t < 4) {
-        nextText = `Inhale softly… ${Math.floor(t) + 1}`;
-        const p = t / 4;
-        const ease = p * p * (3 - 2 * p);
-        scale = 0.86 + ease * 0.32;
-      } else {
-        nextText = `Exhale slowly… ${Math.floor(t - 4) + 1}`;
-        const p = (t - 4) / 6;
-        const ease = p * p * (3 - 2 * p);
-        scale = 1.18 - ease * 0.32;
+      const config = BREATH_RHYTHMS[activeBreathRhythm] || BREATH_RHYTHMS["4-6"];
+      const totalSec = config.phases.reduce((sum, ph) => sum + ph.dur, 0);
+      let t = ((now - breathStart) % (totalSec * 1000)) / 1000;
+      let phase = config.phases[0];
+      for (const ph of config.phases) {
+        if (t < ph.dur) {
+          phase = ph;
+          break;
+        }
+        t -= ph.dur;
       }
+
+      const nextText = `${phase.text} ${Math.floor(t) + 1}`;
+      const p = Math.min(1, Math.max(0, t / phase.dur));
+      const ease = p * p * (3 - 2 * p);
+      let scale = 0.86;
+      if (phase.type === "inhale") scale = 0.86 + ease * 0.32;
+      else if (phase.type === "hold-full") scale = 1.18;
+      else if (phase.type === "exhale") scale = 1.18 - ease * 0.32;
+      else if (phase.type === "hold-empty") scale = 0.86;
+
       if (breathCue.textContent !== nextText) {
         breathCue.textContent = nextText;
       }
@@ -2389,6 +3087,21 @@
       }
       breathRafId = requestAnimationFrame(syncBreath);
     }
+
+    document.querySelectorAll("#breathRhythmRow [data-rhythm]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        tapHaptic(8);
+        activeBreathRhythm = btn.dataset.rhythm;
+        breathStart = performance.now();
+        document.querySelectorAll("#breathRhythmRow [data-rhythm]").forEach(b => {
+          const selected = b === btn;
+          b.classList.toggle("active", selected);
+          b.setAttribute("aria-pressed", String(selected));
+        });
+        const cfg = BREATH_RHYTHMS[activeBreathRhythm] || BREATH_RHYTHMS["4-6"];
+        if (stillnessBreathTag) stillnessBreathTag.textContent = cfg.label;
+      });
+    });
 
     function updateBreathLoop() {
       const stillnessActive = document.getElementById("view-stillness").classList.contains("active");
@@ -2432,6 +3145,7 @@
 
     buildRuhaniList();
     syncMoodPills();
+    updateRuhaniUI();
     renderPose("butterfly");
     showRegularCard(currentIndex);
     updateBreathLoop();
