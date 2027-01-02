@@ -317,8 +317,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
-import android.media.AudioAttributes;
-import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.os.Build;
 
@@ -326,6 +324,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.getcapacitor.Bridge;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -335,17 +334,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class PeaceMediaPlugin extends Plugin {
     private static volatile Bridge activeBridge;
 
-    private AudioManager audioManager;
-    private AudioFocusRequest focusRequest;
     private boolean noisyRegistered = false;
     private boolean notificationPermissionRequested = false;
-
-    private final AudioManager.OnAudioFocusChangeListener focusListener = focusChange -> {
-        if (focusChange == AudioManager.AUDIOFOCUS_LOSS
-                || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-            dispatchJs("window.__peaceControl && window.__peaceControl.pauseAll();");
-        }
-    };
 
     private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
         @Override
@@ -366,41 +356,13 @@ public class PeaceMediaPlugin extends Plugin {
     public void load() {
         super.load();
         activeBridge = getBridge();
-        if (getContext() != null) {
-            audioManager = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-        }
     }
 
-    private void requestFocus() {
-        if (audioManager == null) return;
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build();
-                focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                    .setAudioAttributes(attrs)
-                    .setOnAudioFocusChangeListener(focusListener)
-                    .build();
-                audioManager.requestAudioFocus(focusRequest);
-            } else {
-                audioManager.requestAudioFocus(
-                    focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN
-                );
-            }
-        } catch (Exception ignored) {}
-    }
-
-    private void abandonFocus() {
-        if (audioManager == null) return;
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && focusRequest != null) {
-                audioManager.abandonAudioFocusRequest(focusRequest);
-            } else {
-                audioManager.abandonAudioFocus(focusListener);
-            }
-        } catch (Exception ignored) {}
+    @PluginMethod
+    public void getPluginVersion(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("version", 2);
+        call.resolve(ret);
     }
 
     private void registerNoisy() {
@@ -445,7 +407,6 @@ public class PeaceMediaPlugin extends Plugin {
         }
         String title = call.getString("title", "Peace");
         String artist = call.getString("artist", "Ruhani");
-        requestFocus();
         registerNoisy();
 
         Intent svc = new Intent(ctx, PeaceMediaService.class);
@@ -487,7 +448,6 @@ public class PeaceMediaPlugin extends Plugin {
     public void stopPlayback(PluginCall call) {
         Context ctx = getContext();
         unregisterNoisy();
-        abandonFocus();
         if (ctx != null) {
             try {
                 ctx.stopService(new Intent(ctx, PeaceMediaService.class));
@@ -499,7 +459,6 @@ public class PeaceMediaPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         unregisterNoisy();
-        abandonFocus();
         if (activeBridge == getBridge()) {
             activeBridge = null;
         }

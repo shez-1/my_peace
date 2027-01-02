@@ -1278,7 +1278,7 @@
         <button class="tab-btn" type="button" data-tab="ruhani" aria-pressed="false">Ruhani</button>
         <button class="tab-btn" type="button" data-tab="stillness" aria-pressed="false">Stillness</button>
       </nav>
-      <div class="ritual-footer">May this little corner bring you Aman · Always yours, my love <span class="app-version" id="appVersion">· v2.2</span></div>
+      <div class="ritual-footer">May this little corner bring you Aman · Always yours, my love <span class="app-version" id="appVersion">· v2.3</span></div>
     </div>
   </div>
 
@@ -2319,9 +2319,25 @@
         : null;
     }
 
+    let nativeMediaSafe = false;
+    let lastNativeMediaKey = "";
+    (function probeNativePeaceMedia() {
+      const nativeMedia = getNativePeaceMedia();
+      if (!nativeMedia || typeof nativeMedia.getPluginVersion !== "function") return;
+      try {
+        nativeMedia.getPluginVersion().then(res => {
+          if (res && Number(res.version) >= 2) {
+            nativeMediaSafe = true;
+          }
+        }).catch(() => {
+          nativeMediaSafe = false;
+        });
+      } catch {}
+    })();
+
     function syncNativeAndMediaSession(isPlaying) {
       const track = getCurrentRuhaniTrack();
-      const nativeMedia = getNativePeaceMedia();
+      const nativeMedia = nativeMediaSafe ? getNativePeaceMedia() : null;
 
       if ("mediaSession" in navigator) {
         if (track) {
@@ -2345,6 +2361,9 @@
       }
 
       if (nativeMedia) {
+        const nextKey = track ? `${track.id}:${isPlaying ? "play" : "pause"}` : "none";
+        if (nextKey === lastNativeMediaKey) return;
+        lastNativeMediaKey = nextKey;
         try {
           if (!track) {
             nativeMedia.stopPlayback().catch(() => {});
@@ -2444,8 +2463,9 @@
               fadeOutAndPause(4000, () => {
                 updateRuhaniUI();
                 syncNativeAndMediaSession(false);
-                const nativeMedia = getNativePeaceMedia();
+                const nativeMedia = nativeMediaSafe ? getNativePeaceMedia() : null;
                 if (nativeMedia) {
+                  lastNativeMediaKey = "none";
                   try { nativeMedia.stopPlayback().catch(() => {}); } catch {}
                 }
               });
@@ -2992,6 +3012,12 @@
     ruhaniPlayer.addEventListener("pause", () => {
       updateRuhaniUI();
       syncNativeAndMediaSession(false);
+    });
+    ruhaniPlayer.addEventListener("error", () => {
+      if (!ruhaniPlayer.getAttribute("src")) return;
+      updateRuhaniUI();
+      syncNativeAndMediaSession(false);
+      showToast(navigator.onLine ? "Could not load track — tap to retry" : "Offline — play this track once on Wi-Fi to save it");
     });
     ruhaniPlayer.addEventListener("ended", () => {
       if (sleepMode === "end") {
