@@ -114,29 +114,6 @@
       justify-content: space-between;
     }
 
-    @media (min-width: 680px) {
-      .app-shell {
-        max-width: 660px;
-        padding-top: calc(28px + env(safe-area-inset-top));
-        padding-bottom: calc(30px + env(safe-area-inset-bottom));
-      }
-      .sanctuary-card, .stillness-card {
-        padding: 34px 34px 28px;
-      }
-      .keepsake-list, .ruhani-list {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        max-height: 62dvh;
-      }
-      .keepsake-item.special-keepsake,
-      .keepsake-divider,
-      .ruhani-item.active-track,
-      .ruhani-footer-row {
-        grid-column: 1 / -1;
-      }
-    }
-
     header {
       display: flex;
       align-items: center;
@@ -213,7 +190,7 @@
 
     .toast {
       position: fixed;
-      top: calc(14px + env(safe-area-inset-top));
+      top: calc(62px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
       background: rgba(34, 10, 16, 0.94);
@@ -1097,6 +1074,58 @@
       font-style: italic;
     }
 
+    .app-version {
+      font-style: normal;
+      opacity: 0.7;
+      margin-left: 4px;
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-height: 820px) {
+      .stillness-card {
+        padding: 18px 18px;
+      }
+      .candle-stage {
+        height: 112px;
+        margin: 4px 0 8px;
+      }
+      .breath-halo {
+        width: 96px;
+        height: 96px;
+      }
+      .stillness-note {
+        margin-bottom: 10px;
+        font-size: 0.82rem;
+      }
+      .breath-rhythm-row, .pose-pill-row {
+        margin-bottom: 8px;
+      }
+    }
+
+    @media (min-width: 680px) {
+      .app-shell {
+        max-width: 660px;
+        padding-top: calc(28px + env(safe-area-inset-top));
+        padding-bottom: calc(30px + env(safe-area-inset-bottom));
+      }
+      .sanctuary-card, .stillness-card {
+        padding: 34px 34px 28px;
+      }
+      .keepsake-list, .ruhani-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        max-height: 62dvh;
+      }
+      .keepsake-item.special-keepsake,
+      .keepsake-divider,
+      .ruhani-item.active-track,
+      .ruhani-footer-row {
+        grid-column: 1 / -1;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       body, .ambient-orb, .view, .trataka-flame, .voice-btn.playing .pulse-ring, .mini-player.playing .mini-dot,
       .sanctuary-card.card-enter-next, .sanctuary-card.card-enter-prev, .sanctuary-card.card-enter-fade {
@@ -1249,7 +1278,7 @@
         <button class="tab-btn" type="button" data-tab="ruhani" aria-pressed="false">Ruhani</button>
         <button class="tab-btn" type="button" data-tab="stillness" aria-pressed="false">Stillness</button>
       </nav>
-      <div class="ritual-footer">May this little corner bring you Aman · Always yours, my love</div>
+      <div class="ritual-footer">May this little corner bring you Aman · Always yours, my love <span class="app-version" id="appVersion">· v2.2</span></div>
     </div>
   </div>
 
@@ -2615,8 +2644,17 @@
       } catch {}
     }
 
-    // Pointer-event drag-to-reorder (works smoothly on Samsung Fold touch + desktop mouse)
-    function attachDragReorder(handle, card, trackId) {
+    // Pointer-event drag-to-reorder (window listeners avoid capture drop on DOM move so multi-spot drag works smoothly)
+    function syncRuhaniOrderFromDom() {
+      const domIds = Array.from(ruhaniList.querySelectorAll(".ruhani-item"))
+        .map(el => el.dataset.trackId)
+        .filter(Boolean);
+      const byId = new Map(ruhaniOrder.map(t => [t.id, t]));
+      ruhaniOrder = domIds.map(id => byId.get(id)).filter(Boolean);
+      saveRuhaniOrder();
+    }
+
+    function attachDragReorder(handle, card) {
       let dragging = false;
       let activePointerId = null;
       let autoScrollRaf = null;
@@ -2641,22 +2679,49 @@
         autoScrollRaf = requestAnimationFrame(tickAutoScroll);
       }
 
-      function finishDrag() {
+      function onWindowPointerMove(e) {
+        if (!dragging || e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        lastClientY = e.clientY;
+
+        const siblings = Array.from(ruhaniList.querySelectorAll(".ruhani-item"))
+          .filter(el => el !== card && el.style.display !== "none");
+
+        const items = Array.from(ruhaniList.querySelectorAll(".ruhani-item"));
+        const cardIdx = items.indexOf(card);
+
+        for (const sib of siblings) {
+          const r = sib.getBoundingClientRect();
+          const insideX = e.clientX >= r.left - 12 && e.clientX <= r.right + 12;
+          const insideY = e.clientY >= r.top && e.clientY <= r.bottom;
+          if (!insideX || !insideY) continue;
+
+          const sibIdx = items.indexOf(sib);
+          if (cardIdx < sibIdx && e.clientY >= r.top + r.height * 0.25) {
+            ruhaniList.insertBefore(card, sib.nextSibling);
+            syncRuhaniOrderFromDom();
+            tapHaptic(6);
+            break;
+          } else if (cardIdx > sibIdx && e.clientY <= r.bottom - r.height * 0.25) {
+            ruhaniList.insertBefore(card, sib);
+            syncRuhaniOrderFromDom();
+            tapHaptic(6);
+            break;
+          }
+        }
+      }
+
+      function finishDrag(e) {
         if (!dragging) return;
+        if (e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
         dragging = false;
+        activePointerId = null;
         stopAutoScroll();
         card.classList.remove("dragging");
-        if (activePointerId !== null) {
-          try { handle.releasePointerCapture(activePointerId); } catch {}
-          activePointerId = null;
-        }
-        // Sync ruhaniOrder array from current DOM card order
-        const domIds = Array.from(ruhaniList.querySelectorAll(".ruhani-item"))
-          .map(el => el.dataset.trackId)
-          .filter(Boolean);
-        const byId = new Map(ruhaniOrder.map(t => [t.id, t]));
-        ruhaniOrder = domIds.map(id => byId.get(id)).filter(Boolean);
-        saveRuhaniOrder();
+        window.removeEventListener("pointermove", onWindowPointerMove);
+        window.removeEventListener("pointerup", finishDrag);
+        window.removeEventListener("pointercancel", finishDrag);
+        syncRuhaniOrderFromDom();
       }
 
       handle.addEventListener("pointerdown", e => {
@@ -2667,40 +2732,12 @@
         lastClientY = e.clientY;
         tapHaptic(14);
         card.classList.add("dragging");
-        try { handle.setPointerCapture(e.pointerId); } catch {}
+        window.addEventListener("pointermove", onWindowPointerMove, { passive: false });
+        window.addEventListener("pointerup", finishDrag);
+        window.addEventListener("pointercancel", finishDrag);
         stopAutoScroll();
         autoScrollRaf = requestAnimationFrame(tickAutoScroll);
       });
-
-      handle.addEventListener("pointermove", e => {
-        if (!dragging || e.pointerId !== activePointerId) return;
-        e.preventDefault();
-        lastClientY = e.clientY;
-
-        const siblings = Array.from(ruhaniList.querySelectorAll(".ruhani-item"))
-          .filter(el => el !== card && el.style.display !== "none");
-
-        for (const sib of siblings) {
-          const r = sib.getBoundingClientRect();
-          const insideX = e.clientX >= r.left && e.clientX <= r.right;
-          const insideY = e.clientY >= r.top && e.clientY <= r.bottom;
-          if (insideX && insideY) {
-            const items = Array.from(ruhaniList.querySelectorAll(".ruhani-item"));
-            const cardIdx = items.indexOf(card);
-            const sibIdx = items.indexOf(sib);
-            if (cardIdx < sibIdx) {
-              ruhaniList.insertBefore(card, sib.nextSibling);
-            } else if (cardIdx > sibIdx) {
-              ruhaniList.insertBefore(card, sib);
-            }
-            tapHaptic(6);
-            break;
-          }
-        }
-      });
-
-      handle.addEventListener("pointerup", finishDrag);
-      handle.addEventListener("pointercancel", finishDrag);
     }
 
     function buildRuhaniList() {
@@ -2766,7 +2803,7 @@
         dragHandle.textContent = "≡";
         dragHandle.title = "Drag to reorder";
         dragHandle.setAttribute("aria-label", `Drag to reorder ${track.title}`);
-        attachDragReorder(dragHandle, card, track.id);
+        attachDragReorder(dragHandle, card);
 
         const actionsWrap = document.createElement("div");
         actionsWrap.className = "ruhani-card-actions";
@@ -3153,6 +3190,7 @@
 
     let swRegistration = null;
     if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
+      const hadControllerOnBoot = Boolean(navigator.serviceWorker.controller);
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").then(reg => {
           swRegistration = reg;
@@ -3161,7 +3199,7 @@
 
       let refreshingOnSw = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (refreshingOnSw) return;
+        if (!hadControllerOnBoot || refreshingOnSw) return;
         const anyAudioPlaying = (!voicePlayer.paused && !voicePlayer.ended) || (!ruhaniPlayer.paused && !ruhaniPlayer.ended);
         if (!anyAudioPlaying) {
           refreshingOnSw = true;
