@@ -3,3 +3,8 @@ www/
 android/
 *.apk
 package-lock.json
+.env
+__pycache__/
+*.pyc
+
+

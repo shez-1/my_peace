@@ -912,6 +912,354 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .ruhani-live-lyrics {
+      display: none;
+      width: 100%;
+      margin-top: 4px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(20, 4, 8, 0.56);
+      border: 1px solid rgba(231, 194, 141, 0.24);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .ruhani-live-lyrics:hover {
+      border-color: rgba(231, 194, 141, 0.52);
+      background: rgba(34, 8, 14, 0.72);
+    }
+
+    .ruhani-item.active-track .ruhani-live-lyrics.has-lyrics {
+      display: block;
+    }
+
+    .ruhani-live-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .ruhani-live-roman {
+      display: block;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.08rem;
+      color: var(--text-main);
+      line-height: 1.28;
+    }
+
+    .ruhani-live-en {
+      display: block;
+      font-size: 0.78rem;
+      font-style: italic;
+      color: var(--text-soft);
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    .ruhani-lyrics-pill {
+      display: none;
+      background: rgba(231, 194, 141, 0.1);
+      border: 1px solid rgba(231, 194, 141, 0.34);
+      color: var(--gold);
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.68rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ruhani-lyrics-pill.available {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lyrics-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(circle at 50% 10%, #3a101b 0%, #1d060c 58%, #120306 100%);
+      display: flex;
+      flex-direction: column;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+      transition: opacity 0.26s ease, transform 0.26s ease;
+    }
+
+    .lyrics-sheet.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .lyrics-sheet-inner {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .lyrics-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(235, 195, 165, 0.16);
+    }
+
+    .lyrics-song-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 500;
+      color: var(--text-main);
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .lyrics-song-artist {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    .lyrics-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+    }
+
+    .lyrics-mode-group, .lyrics-export-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .lyrics-body-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lyrics-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 4px 48px;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(231, 194, 141, 0.28) transparent;
+    }
+
+    .lyrics-section {
+      margin-bottom: 22px;
+    }
+
+    .lyrics-section-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(231, 194, 141, 0.08);
+      border: 1px solid rgba(231, 194, 141, 0.24);
+      color: var(--gold);
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .lyrics-line-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      opacity: 0.56;
+      transition: opacity 0.28s ease, background 0.28s ease, border-color 0.28s ease, transform 0.22s ease;
+    }
+
+    .lyrics-line-btn:hover {
+      opacity: 0.88;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .lyrics-line-btn.active {
+      opacity: 1;
+      background: rgba(231, 194, 141, 0.11);
+      border-color: rgba(231, 194, 141, 0.36);
+      transform: scale(1.005);
+    }
+
+    .lyrics-line-btn.past {
+      opacity: 0.44;
+    }
+
+    .lyrics-col-roman {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+    }
+
+    .lyrics-ts {
+      font-size: 0.68rem;
+      color: var(--gold);
+      opacity: 0.72;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      min-width: 32px;
+    }
+
+    .lyrics-roman {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.24rem;
+      line-height: 1.32;
+      color: var(--text-main);
+    }
+
+    .lyrics-line-btn.active .lyrics-roman {
+      color: #fff8ef;
+      text-shadow: 0 0 18px rgba(231, 194, 141, 0.26);
+    }
+
+    .lyrics-en {
+      font-size: 0.87rem;
+      line-height: 1.5;
+      color: var(--text-soft);
+      font-style: italic;
+      padding-left: 41px;
+    }
+
+    .lyrics-sheet[data-display="roman"] .lyrics-en {
+      display: none;
+    }
+
+    .lyrics-sheet[data-display="english"] .lyrics-roman {
+      display: none;
+    }
+
+    .lyrics-sheet[data-display="english"] .lyrics-en {
+      padding-left: 0;
+      font-style: normal;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .lyrics-sync-pill {
+      position: absolute;
+      bottom: 12px;
+      right: 8px;
+      background: rgba(34, 9, 15, 0.94);
+      border: 1px solid rgba(231, 194, 141, 0.5);
+      color: var(--gold);
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.75rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .lyrics-sync-pill.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lyrics-player-bar {
+      margin-top: 8px;
+      padding: 11px 14px;
+      border-radius: 18px;
+      background: rgba(34, 9, 15, 0.92);
+      border: 1px solid rgba(231, 194, 141, 0.34);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lyrics-player-scrub {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    @media (min-width: 680px) {
+      .lyrics-sheet[data-display="both"] .lyrics-line-btn {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: baseline;
+      }
+      .lyrics-sheet[data-display="both"] .lyrics-en {
+        padding-left: 0;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        color: #111 !important;
+      }
+      .app-shell, .ambient-orb, .toast, .lyrics-toolbar, .lyrics-player-bar, .lyrics-sync-pill, #lyricsCloseBtn {
+        display: none !important;
+      }
+      .lyrics-sheet {
+        position: static !important;
+        background: #fff !important;
+        opacity: 1 !important;
+        transform: none !important;
+        padding: 0 !important;
+      }
+      .lyrics-scroll {
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .lyrics-song-title, .lyrics-roman, .lyrics-en, .lyrics-ts, .lyrics-section-head {
+        color: #111 !important;
+        text-shadow: none !important;
+      }
+      .lyrics-line-btn {
+        opacity: 1 !important;
+        border: none !important;
+        background: none !important;
+        page-break-inside: avoid;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 16px !important;
+      }
+      .lyrics-en {
+        padding-left: 0 !important;
+      }
+    }
+
     .ruhani-footer-row {
       display: flex;
       flex-wrap: wrap;
@@ -1278,7 +1626,47 @@
         <button class="tab-btn" type="button" data-tab="ruhani" aria-pressed="false">Ruhani</button>
         <button class="tab-btn" type="button" data-tab="stillness" aria-pressed="false">Stillness</button>
       </nav>
-      <div class="ritual-footer">May this little corner bring you Aman · Always yours, my love <span class="app-version" id="appVersion">· v2.4</span></div>
+      <div class="ritual-footer">May this little corner bring you Aman · Always yours, my love <span class="app-version" id="appVersion">· v2.5</span></div>
+    </div>
+  </div>
+
+  <div class="lyrics-sheet" id="lyricsSheet" data-display="both" role="dialog" aria-modal="true" aria-labelledby="lyricsSongTitle" aria-hidden="true">
+    <div class="lyrics-sheet-inner">
+      <div class="lyrics-header">
+        <div>
+          <h2 class="lyrics-song-title" id="lyricsSongTitle">Rehmat</h2>
+          <p class="lyrics-song-artist" id="lyricsSongArtist">Naam Ras</p>
+        </div>
+        <button class="pill-btn" id="lyricsCloseBtn" type="button" aria-label="Close lyrics">✕ Close</button>
+      </div>
+
+      <div class="lyrics-toolbar">
+        <div class="lyrics-mode-group" id="lyricsModeGroup">
+          <button class="pill-btn active" type="button" data-lyrics-mode="both" aria-pressed="true">Both</button>
+          <button class="pill-btn" type="button" data-lyrics-mode="roman" aria-pressed="false">Romanized</button>
+          <button class="pill-btn" type="button" data-lyrics-mode="english" aria-pressed="false">English</button>
+        </div>
+        <div class="lyrics-export-group">
+          <button class="pill-btn" id="lyricsCopyBtn" type="button">Copy MD</button>
+          <button class="pill-btn" id="lyricsPrintBtn" type="button">Print / PDF</button>
+        </div>
+      </div>
+
+      <div class="lyrics-body-wrap">
+        <div class="lyrics-scroll" id="lyricsScroll"></div>
+        <button class="lyrics-sync-pill" id="lyricsSyncBtn" type="button">↻ Sync to song</button>
+      </div>
+
+      <div class="lyrics-player-bar">
+        <button class="ruhani-play-btn" id="lyricsPlayBtn" type="button" aria-label="Play or pause">▶</button>
+        <div class="lyrics-player-scrub">
+          <input type="range" class="ruhani-seek" id="lyricsSeek" min="0" max="1000" value="0" aria-label="Seek song" />
+          <div class="ruhani-times">
+            <span id="lyricsCurTime">0:00</span>
+            <span id="lyricsDurTime">0:00</span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1719,6 +2107,19 @@
     const ruhaniRepeatBtn = document.getElementById("ruhaniRepeatBtn");
     const ruhaniSleepBtn = document.getElementById("ruhaniSleepBtn");
     const stillnessBreathTag = document.getElementById("stillnessBreathTag");
+
+    const lyricsSheet = document.getElementById("lyricsSheet");
+    const lyricsSongTitle = document.getElementById("lyricsSongTitle");
+    const lyricsSongArtist = document.getElementById("lyricsSongArtist");
+    const lyricsScroll = document.getElementById("lyricsScroll");
+    const lyricsSyncBtn = document.getElementById("lyricsSyncBtn");
+    const lyricsCloseBtn = document.getElementById("lyricsCloseBtn");
+    const lyricsCopyBtn = document.getElementById("lyricsCopyBtn");
+    const lyricsPrintBtn = document.getElementById("lyricsPrintBtn");
+    const lyricsPlayBtn = document.getElementById("lyricsPlayBtn");
+    const lyricsSeek = document.getElementById("lyricsSeek");
+    const lyricsCurTime = document.getElementById("lyricsCurTime");
+    const lyricsDurTime = document.getElementById("lyricsDurTime");
 
     let currentCompanionRuhaniId = null;
     let guidedRitualActive = false;
@@ -2206,6 +2607,326 @@
     let isSeekingRuhani = false;
     const ruhaniCardNodes = new Map();
     const cachedRuhaniUrls = new Set();
+    const lyricsDataCache = new Map(); // id -> parsed lyrics object or null
+    let openLyricsTrackId = null;
+    let activeLyricsEntries = []; // flattened [{ sec, node, line }]
+    let lastActiveLyricsIdx = -1;
+    let lyricsAutoScroll = true;
+    let lyricsProgrammaticScroll = false;
+
+    function parseTimestampToSec(ts) {
+      if (typeof ts === "number" && Number.isFinite(ts)) return Math.max(0, ts);
+      if (typeof ts !== "string") return 0;
+      const parts = ts.trim().split(":").map(Number);
+      if (parts.some(n => !Number.isFinite(n))) return 0;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return parts[0] || 0;
+    }
+
+    function flattenLyricsLines(data) {
+      const flat = [];
+      if (!data || !Array.isArray(data.sections)) return flat;
+      data.sections.forEach(sec => {
+        if (!Array.isArray(sec.lines)) return;
+        sec.lines.forEach(line => {
+          flat.push({
+            sec: parseTimestampToSec(line.timestamp ?? sec.timestamp),
+            timestamp: line.timestamp || sec.timestamp || "0:00",
+            transliteration: line.transliteration || "",
+            translation: line.translation || "",
+            section: sec.label || ""
+          });
+        });
+      });
+      return flat;
+    }
+
+    function loadTrackLyrics(trackId) {
+      if (lyricsDataCache.has(trackId)) {
+        return Promise.resolve(lyricsDataCache.get(trackId));
+      }
+      if (location.protocol !== "http:" && location.protocol !== "https:") {
+        lyricsDataCache.set(trackId, null);
+        return Promise.resolve(null);
+      }
+      return fetch(`lyrics/${trackId}.json`)
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          const valid = data && Array.isArray(data.sections) && data.sections.length > 0 ? data : null;
+          lyricsDataCache.set(trackId, valid);
+          return valid;
+        })
+        .catch(() => {
+          lyricsDataCache.set(trackId, null);
+          return null;
+        });
+    }
+
+    function seekAndPlayLyricsTrack(trackId, seconds) {
+      tapHaptic(8);
+      const isCurrent = currentRuhaniId === trackId && Boolean(ruhaniPlayer.getAttribute("src"));
+      if (!isCurrent) {
+        playRuhaniById(trackId, { forcePlay: true, keepPlayAll: playAllMode });
+        const applyOnMeta = () => {
+          try { ruhaniPlayer.currentTime = seconds; } catch {}
+          ruhaniPlayer.removeEventListener("loadedmetadata", applyOnMeta);
+        };
+        ruhaniPlayer.addEventListener("loadedmetadata", applyOnMeta);
+      } else {
+        try { ruhaniPlayer.currentTime = seconds; } catch {}
+        if (ruhaniPlayer.paused) {
+          playRuhaniById(trackId, { forcePlay: true, keepPlayAll: playAllMode });
+        }
+      }
+      lyricsAutoScroll = true;
+      lyricsSyncBtn.classList.remove("visible");
+      syncLyricsHighlight(seconds, true);
+    }
+
+    function renderLyricsSheet(track, data) {
+      openLyricsTrackId = track.id;
+      lyricsSongTitle.textContent = track.title;
+      lyricsSongArtist.textContent = track.artist;
+      lyricsScroll.textContent = "";
+      activeLyricsEntries = [];
+      lastActiveLyricsIdx = -1;
+      lyricsAutoScroll = true;
+      lyricsSyncBtn.classList.remove("visible");
+
+      data.sections.forEach(sec => {
+        const secWrap = document.createElement("div");
+        secWrap.className = "lyrics-section";
+
+        const secTs = sec.timestamp || (sec.lines && sec.lines[0] && sec.lines[0].timestamp) || "0:00";
+        const secBtn = document.createElement("button");
+        secBtn.type = "button";
+        secBtn.className = "lyrics-section-head";
+        secBtn.textContent = `${sec.label || "Verse"} · ${secTs}`;
+        secBtn.addEventListener("click", () => {
+          seekAndPlayLyricsTrack(track.id, parseTimestampToSec(secTs));
+        });
+        secWrap.appendChild(secBtn);
+
+        (sec.lines || []).forEach(line => {
+          const secNum = parseTimestampToSec(line.timestamp ?? secTs);
+          const rowBtn = document.createElement("button");
+          rowBtn.type = "button";
+          rowBtn.className = "lyrics-line-btn";
+
+          const colRoman = document.createElement("div");
+          colRoman.className = "lyrics-col-roman";
+
+          const tsSpan = document.createElement("span");
+          tsSpan.className = "lyrics-ts";
+          tsSpan.textContent = line.timestamp || secTs;
+
+          const romanSpan = document.createElement("span");
+          romanSpan.className = "lyrics-roman";
+          romanSpan.textContent = line.transliteration || "";
+
+          colRoman.append(tsSpan, romanSpan);
+
+          const enSpan = document.createElement("span");
+          enSpan.className = "lyrics-en";
+          enSpan.textContent = line.translation || "";
+
+          rowBtn.append(colRoman, enSpan);
+          rowBtn.addEventListener("click", () => seekAndPlayLyricsTrack(track.id, secNum));
+
+          secWrap.appendChild(rowBtn);
+          activeLyricsEntries.push({ sec: secNum, node: rowBtn, line });
+        });
+
+        lyricsScroll.appendChild(secWrap);
+      });
+
+      lyricsSheet.classList.add("open");
+      lyricsSheet.setAttribute("aria-hidden", "false");
+      updateLyricsPlayerBar();
+      const curSec = currentRuhaniId === track.id ? (ruhaniPlayer.currentTime || 0) : 0;
+      syncLyricsHighlight(curSec, true);
+    }
+
+    function openLyricsForTrack(trackId) {
+      const track = ruhaniOrder.find(t => t.id === trackId);
+      if (!track) return;
+      tapHaptic(10);
+      loadTrackLyrics(trackId).then(data => {
+        if (!data) {
+          showToast("Synced lyrics not added for this track yet");
+          return;
+        }
+        renderLyricsSheet(track, data);
+      });
+    }
+
+    function closeLyricsSheet() {
+      lyricsSheet.classList.remove("open");
+      lyricsSheet.setAttribute("aria-hidden", "true");
+      openLyricsTrackId = null;
+      lastActiveLyricsIdx = -1;
+    }
+
+    function updateLyricsPlayerBar() {
+      if (!openLyricsTrackId) return;
+      const track = ruhaniOrder.find(t => t.id === openLyricsTrackId);
+      const isCurrent = currentRuhaniId === openLyricsTrackId;
+      const isPlaying = isCurrent && !ruhaniPlayer.paused && !ruhaniPlayer.ended;
+      lyricsPlayBtn.textContent = isPlaying ? "❚❚" : "▶";
+      const dur = isCurrent ? ruhaniPlayer.duration : NaN;
+      const cur = isCurrent ? (ruhaniPlayer.currentTime || 0) : 0;
+      const pct = Number.isFinite(dur) && dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+      if (!isSeekingRuhani) {
+        lyricsSeek.value = String(Math.round(pct * 10));
+      }
+      lyricsCurTime.textContent = formatTime(cur);
+      lyricsDurTime.textContent = Number.isFinite(dur) && dur > 0 ? formatTime(dur) : (track ? track.durationHint : "0:00");
+    }
+
+    function findActiveLyricIndex(lines, sec) {
+      let idx = -1;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].sec <= sec + 0.25) idx = i;
+        else break;
+      }
+      return idx;
+    }
+
+    function syncLyricsHighlight(currentSec, forceScroll = false) {
+      // 1. Inline live lyrics strip inside active Ruhani card
+      if (currentRuhaniId) {
+        const data = lyricsDataCache.get(currentRuhaniId);
+        const nodes = ruhaniCardNodes.get(currentRuhaniId);
+        if (data && nodes) {
+          const flat = flattenLyricsLines(data);
+          if (flat.length) {
+            const idx = Math.max(0, findActiveLyricIndex(flat, currentSec));
+            const cur = flat[idx];
+            nodes.liveRoman.textContent = cur.transliteration;
+            nodes.liveEn.textContent = cur.translation;
+            nodes.liveLyrics.classList.add("has-lyrics");
+          }
+        }
+      }
+
+      // 2. Full-screen synced scrolling lyrics sheet
+      if (!openLyricsTrackId || openLyricsTrackId !== currentRuhaniId || !activeLyricsEntries.length) return;
+      const idx = findActiveLyricIndex(activeLyricsEntries, currentSec);
+      if (idx === lastActiveLyricsIdx && !forceScroll) return;
+      lastActiveLyricsIdx = idx;
+
+      activeLyricsEntries.forEach((entry, i) => {
+        entry.node.classList.toggle("active", i === idx);
+        entry.node.classList.toggle("past", idx >= 0 && i < idx);
+      });
+
+      if (idx >= 0 && (lyricsAutoScroll || forceScroll)) {
+        const target = activeLyricsEntries[idx].node;
+        lyricsProgrammaticScroll = true;
+        target.scrollIntoView({ behavior: forceScroll ? "auto" : "smooth", block: "center" });
+        setTimeout(() => { lyricsProgrammaticScroll = false; }, 450);
+      }
+    }
+
+    function buildLyricsMarkdown(track, data) {
+      const out = [`# ${track.title}`, `*${track.artist}*`, ""];
+      data.sections.forEach(sec => {
+        const ts = sec.timestamp || (sec.lines && sec.lines[0] && sec.lines[0].timestamp) || "";
+        out.push(`## ${sec.label || "Verse"}${ts ? ` (${ts})` : ""}`, "");
+        out.push("| Time | Transliteration | English Translation |");
+        out.push("| --- | --- | --- |");
+        (sec.lines || []).forEach(line => {
+          const r = (line.transliteration || "").replace(/\|/g, "\\|");
+          const e = (line.translation || "").replace(/\|/g, "\\|");
+          out.push(`| ${line.timestamp || ""} | ${r} | ${e} |`);
+        });
+        out.push("");
+      });
+      return out.join("\n");
+    }
+
+    lyricsScroll.addEventListener("scroll", () => {
+      if (lyricsProgrammaticScroll || !openLyricsTrackId) return;
+      if (lyricsAutoScroll) {
+        lyricsAutoScroll = false;
+        lyricsSyncBtn.classList.add("visible");
+      }
+    }, { passive: true });
+
+    lyricsSyncBtn.addEventListener("click", () => {
+      tapHaptic(8);
+      lyricsAutoScroll = true;
+      lyricsSyncBtn.classList.remove("visible");
+      syncLyricsHighlight(ruhaniPlayer.currentTime || 0, true);
+    });
+
+    lyricsCloseBtn.addEventListener("click", () => {
+      tapHaptic(8);
+      closeLyricsSheet();
+    });
+
+    document.querySelectorAll("#lyricsModeGroup [data-lyrics-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        tapHaptic(8);
+        lyricsSheet.dataset.display = btn.dataset.lyricsMode;
+        document.querySelectorAll("#lyricsModeGroup [data-lyrics-mode]").forEach(b => {
+          const sel = b === btn;
+          b.classList.toggle("active", sel);
+          b.setAttribute("aria-pressed", String(sel));
+        });
+      });
+    });
+
+    lyricsCopyBtn.addEventListener("click", () => {
+      if (!openLyricsTrackId) return;
+      const track = ruhaniOrder.find(t => t.id === openLyricsTrackId);
+      const data = lyricsDataCache.get(openLyricsTrackId);
+      if (!track || !data) return;
+      tapHaptic(10);
+      const md = buildLyricsMarkdown(track, data);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(md)
+          .then(() => showToast("Lyrics copied as Markdown"))
+          .catch(() => showToast("Could not copy to clipboard"));
+      } else {
+        showToast("Clipboard unavailable on this browser");
+      }
+    });
+
+    lyricsPrintBtn.addEventListener("click", () => {
+      tapHaptic(8);
+      window.print();
+    });
+
+    lyricsPlayBtn.addEventListener("click", () => {
+      if (!openLyricsTrackId) return;
+      tapHaptic(10);
+      playRuhaniById(openLyricsTrackId, { keepPlayAll: playAllMode });
+    });
+
+    lyricsSeek.addEventListener("input", () => {
+      isSeekingRuhani = true;
+      if (openLyricsTrackId === currentRuhaniId && Number.isFinite(ruhaniPlayer.duration) && ruhaniPlayer.duration > 0) {
+        const sec = (Number(lyricsSeek.value) / 1000) * ruhaniPlayer.duration;
+        lyricsCurTime.textContent = formatTime(sec);
+      }
+    });
+
+    lyricsSeek.addEventListener("change", () => {
+      if (openLyricsTrackId === currentRuhaniId && Number.isFinite(ruhaniPlayer.duration) && ruhaniPlayer.duration > 0) {
+        const sec = (Number(lyricsSeek.value) / 1000) * ruhaniPlayer.duration;
+        ruhaniPlayer.currentTime = sec;
+        syncLyricsHighlight(sec, true);
+      }
+      isSeekingRuhani = false;
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && lyricsSheet.classList.contains("open")) {
+        closeLyricsSheet();
+      }
+    });
 
     function loadSavedRuhaniOrder() {
       try {
@@ -2513,6 +3234,7 @@
       });
       updateRuhaniControlPills();
       updateMiniPlayerVisibility();
+      updateLyricsPlayerBar();
     }
 
     function updateRuhaniProgressUI() {
@@ -2530,6 +3252,8 @@
         nodes.curTime.textContent = formatTime(cur);
         nodes.durTime.textContent = Number.isFinite(dur) && dur > 0 ? formatTime(dur) : track.durationHint;
       }
+      updateLyricsPlayerBar();
+      syncLyricsHighlight(cur, false);
     }
 
     function pauseRuhani() {
@@ -2587,6 +3311,13 @@
         currentRuhaniId = track.id;
         ruhaniPlayer.src = track.audio;
         ruhaniPlayer.currentTime = 0;
+        if (openLyricsTrackId && openLyricsTrackId !== track.id) {
+          loadTrackLyrics(track.id).then(data => {
+            if (data && openLyricsTrackId && currentRuhaniId === track.id) {
+              renderLyricsSheet(track, data);
+            }
+          });
+        }
       }
 
       updateRuhaniUI();
@@ -2800,6 +3531,13 @@
 
         meta.append(titleEl, subEl);
 
+        const lyricsPill = document.createElement("button");
+        lyricsPill.type = "button";
+        lyricsPill.className = "ruhani-lyrics-pill";
+        lyricsPill.textContent = "Lyrics";
+        lyricsPill.title = "Open synced bilingual lyrics";
+        lyricsPill.addEventListener("click", () => openLyricsForTrack(track.id));
+
         const checkBtn = document.createElement("button");
         checkBtn.type = "button";
         checkBtn.className = "ruhani-check-btn included";
@@ -2827,13 +3565,30 @@
 
         const actionsWrap = document.createElement("div");
         actionsWrap.className = "ruhani-card-actions";
-        actionsWrap.append(checkBtn, dragHandle);
+        actionsWrap.append(lyricsPill, checkBtn, dragHandle);
 
         head.append(playBtn, meta, actionsWrap);
 
         const quoteEl = document.createElement("p");
         quoteEl.className = "ruhani-quote";
         quoteEl.textContent = track.quote;
+
+        const liveLyrics = document.createElement("button");
+        liveLyrics.type = "button";
+        liveLyrics.className = "ruhani-live-lyrics";
+        liveLyrics.addEventListener("click", () => openLyricsForTrack(track.id));
+        const liveHead = document.createElement("div");
+        liveHead.className = "ruhani-live-head";
+        const liveHeadLeft = document.createElement("span");
+        liveHeadLeft.textContent = "Live Lyrics";
+        const liveHeadRight = document.createElement("span");
+        liveHeadRight.textContent = "Expand ↗";
+        liveHead.append(liveHeadLeft, liveHeadRight);
+        const liveRoman = document.createElement("span");
+        liveRoman.className = "ruhani-live-roman";
+        const liveEn = document.createElement("span");
+        liveEn.className = "ruhani-live-en";
+        liveLyrics.append(liveHead, liveRoman, liveEn);
 
         const progressWrap = document.createElement("div");
         progressWrap.className = "ruhani-progress-wrap";
@@ -2868,10 +3623,23 @@
         times.append(curTime, durTime);
 
         progressWrap.append(seek, times);
-        card.append(head, quoteEl, progressWrap);
+        card.append(head, quoteEl, liveLyrics, progressWrap);
         ruhaniList.appendChild(card);
 
-        ruhaniCardNodes.set(track.id, { card, playBtn, checkBtn, cachedDot, dragHandle, seek, curTime, durTime });
+        ruhaniCardNodes.set(track.id, {
+          card, playBtn, lyricsPill, checkBtn, cachedDot, dragHandle, seek, curTime, durTime, liveLyrics, liveRoman, liveEn
+        });
+
+        loadTrackLyrics(track.id).then(data => {
+          if (!data) return;
+          lyricsPill.classList.add("available");
+          const flat = flattenLyricsLines(data);
+          if (flat.length) {
+            liveRoman.textContent = flat[0].transliteration;
+            liveEn.textContent = flat[0].translation;
+            liveLyrics.classList.add("has-lyrics");
+          }
+        });
       });
 
       const footerRow = document.createElement("div");
@@ -3082,6 +3850,10 @@
         stopRuhani();
       },
       handleBack: () => {
+        if (lyricsSheet.classList.contains("open")) {
+          closeLyricsSheet();
+          return true;
+        }
         const companionActive = document.getElementById("view-companion").classList.contains("active");
         if (!companionActive) {
           switchTab("companion");

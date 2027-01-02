@@ -1,4 +1,4 @@
-const CACHE_NAME = "peace-v6";
+const CACHE_NAME = "peace-v7";
 const RUHANI_CACHE = "peace-ruhani-v1";
 const FONT_CACHE = "peace-fonts-v1";
 const VALID_CACHES = new Set([CACHE_NAME, RUHANI_CACHE, FONT_CACHE]);
@@ -30,7 +30,14 @@ const PRECACHE_ASSETS = [
   "./audio/whisper-heart-of-gold.mp3",
   "./audio/whisper-light-within.mp3",
   "./audio/whisper-warrior.mp3",
-  "./audio/birthday-little-man.mp3"
+  "./audio/birthday-little-man.mp3",
+  "./lyrics/maalak-naal-gallan.json",
+  "./lyrics/rehmat.json",
+  "./lyrics/bairaag.json",
+  "./lyrics/chall-bullheya.json",
+  "./lyrics/uth-farida.json",
+  "./lyrics/dil-tuttan.json",
+  "./lyrics/jis-rabb-ne.json"
 ];
 
 self.addEventListener("install", event => {
@@ -87,6 +94,10 @@ async function buildRangeResponse(request, cached) {
 
 function isRuhaniAudio(url) {
   return url.pathname.includes("/audio/ruhani-") && url.pathname.endsWith(".mp3");
+}
+
+function isLyricsJson(url) {
+  return url.pathname.includes("/lyrics/") && url.pathname.endsWith(".json");
 }
 
 function queueRuhaniBackgroundCache(urlHref) {
@@ -152,7 +163,21 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       caches.match(request.url).then(cached => {
         if (cached) return buildRangeResponse(request, cached);
-        if (isRuhaniAudio(url)) {
+        if (isLyricsJson(url)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(cache =>
+        fetch(request)
+          .then(res => {
+            if (res.ok) cache.put(request, res.clone());
+            return res;
+          })
+          .catch(() => cache.match(request))
+      )
+    );
+    return;
+  }
+
+  if (isRuhaniAudio(url)) {
           event.waitUntil(Promise.resolve().then(() => queueRuhaniBackgroundCache(url.href)));
         }
         return fetch(request);
@@ -172,6 +197,20 @@ self.addEventListener("fetch", event => {
           return res;
         })
         .catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  if (isLyricsJson(url)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(cache =>
+        fetch(request)
+          .then(res => {
+            if (res.ok) cache.put(request, res.clone());
+            return res;
+          })
+          .catch(() => cache.match(request))
+      )
     );
     return;
   }
