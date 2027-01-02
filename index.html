@@ -1278,7 +1278,7 @@
         <button class="tab-btn" type="button" data-tab="ruhani" aria-pressed="false">Ruhani</button>
         <button class="tab-btn" type="button" data-tab="stillness" aria-pressed="false">Stillness</button>
       </nav>
-      <div class="ritual-footer">May this little corner bring you Aman · Always yours, my love <span class="app-version" id="appVersion">· v2.3</span></div>
+      <div class="ritual-footer">May this little corner bring you Aman · Always yours, my love <span class="app-version" id="appVersion">· v2.4</span></div>
     </div>
   </div>
 
@@ -2202,7 +2202,7 @@
     let sleepMode = "off";  // "off" | "15" | "30" | "end"
     let sleepEndsAt = 0;
     let sleepCheckInterval = null;
-    let fadeRafId = null;
+    let fadeIntervalId = null;
     let isSeekingRuhani = false;
     const ruhaniCardNodes = new Map();
     const cachedRuhaniUrls = new Set();
@@ -2282,13 +2282,13 @@
     }
 
     function cancelVolumeFade() {
-      if (fadeRafId !== null) {
-        cancelAnimationFrame(fadeRafId);
-        fadeRafId = null;
+      if (fadeIntervalId !== null) {
+        clearInterval(fadeIntervalId);
+        fadeIntervalId = null;
       }
     }
 
-    function fadeOutAndPause(durationMs = 220, onDone) {
+    function fadeOutAndPause(durationMs = 4000, onDone) {
       cancelVolumeFade();
       if (ruhaniPlayer.paused || durationMs <= 0) {
         ruhaniPlayer.pause();
@@ -2297,20 +2297,19 @@
         return;
       }
       const startVol = ruhaniPlayer.volume;
-      const startTime = performance.now();
-      function step(now) {
-        const p = Math.min(1, (now - startTime) / durationMs);
-        ruhaniPlayer.volume = Math.max(0, startVol * (1 - p));
-        if (p < 1 && !ruhaniPlayer.paused) {
-          fadeRafId = requestAnimationFrame(step);
-        } else {
-          fadeRafId = null;
+      const startTime = Date.now();
+      fadeIntervalId = setInterval(() => {
+        const p = Math.min(1, (Date.now() - startTime) / durationMs);
+        try {
+          ruhaniPlayer.volume = Math.max(0, startVol * (1 - p));
+        } catch {}
+        if (p >= 1 || ruhaniPlayer.paused) {
+          cancelVolumeFade();
           ruhaniPlayer.pause();
-          ruhaniPlayer.volume = 1;
+          try { ruhaniPlayer.volume = 1; } catch {}
           if (onDone) onDone();
         }
-      }
-      fadeRafId = requestAnimationFrame(step);
+      }, 80);
     }
 
     function getNativePeaceMedia() {
@@ -2533,18 +2532,19 @@
       }
     }
 
-    function pauseRuhani(fadeMs = 220) {
+    function pauseRuhani() {
+      cancelVolumeFade();
       if (!currentRuhaniId) return;
-      fadeOutAndPause(fadeMs, () => {
-        updateRuhaniUI();
-        syncNativeAndMediaSession(false);
-      });
+      ruhaniPlayer.pause();
+      try { ruhaniPlayer.volume = 1; } catch {}
+      updateRuhaniUI();
+      syncNativeAndMediaSession(false);
     }
 
     function stopRuhani() {
       cancelVolumeFade();
       ruhaniPlayer.pause();
-      ruhaniPlayer.volume = 1;
+      try { ruhaniPlayer.volume = 1; } catch {}
       ruhaniPlayer.removeAttribute("src");
       currentRuhaniId = null;
       playAllMode = false;
@@ -2560,8 +2560,8 @@
       if (!track) return;
 
       cancelVolumeFade();
-      ruhaniPlayer.volume = 1;
-      const sameTrack = track.id === currentRuhaniId && ruhaniPlayer.getAttribute("src") === track.audio;
+      try { ruhaniPlayer.volume = 1; } catch {}
+      const sameTrack = track.id === currentRuhaniId && Boolean(ruhaniPlayer.getAttribute("src"));
 
       stopGuidedRitual(true);
 
@@ -2575,7 +2575,7 @@
           return;
         }
         playAllMode = false;
-        pauseRuhani(220);
+        pauseRuhani();
         return;
       }
 
@@ -2928,7 +2928,7 @@
       const isPlaying = Boolean(currentRuhaniId) && !ruhaniPlayer.paused && !ruhaniPlayer.ended;
       if (playAllMode && isPlaying) {
         playAllMode = false;
-        pauseRuhani(220);
+        pauseRuhani();
         return;
       }
       const queue = getActiveRuhaniQueue();
@@ -3054,7 +3054,7 @@
         navigator.mediaSession.setActionHandler("play", () => {
           if (currentRuhaniId) playRuhaniById(currentRuhaniId, { forcePlay: true, keepPlayAll: playAllMode });
         });
-        navigator.mediaSession.setActionHandler("pause", () => pauseRuhani(180));
+        navigator.mediaSession.setActionHandler("pause", pauseRuhani);
         navigator.mediaSession.setActionHandler("previoustrack", () => stepRuhaniTrack(-1, true));
         navigator.mediaSession.setActionHandler("nexttrack", () => stepRuhaniTrack(1, true));
         navigator.mediaSession.setActionHandler("seekto", details => {
@@ -3075,7 +3075,11 @@
       prevTrack: () => stepRuhaniTrack(-1, true),
       pauseAll: () => {
         stopGuidedRitual(true);
-        pauseRuhani(120);
+        pauseRuhani();
+      },
+      stopAll: () => {
+        stopGuidedRitual(true);
+        stopRuhani();
       },
       handleBack: () => {
         const companionActive = document.getElementById("view-companion").classList.contains("active");

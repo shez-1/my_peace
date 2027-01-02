@@ -161,6 +161,7 @@ public class PeaceMediaService extends Service {
     public static final String EXTRA_PLAYING = "playing";
 
     public static volatile boolean isPlaying = false;
+    public static volatile boolean isRunning = false;
 
     private PowerManager.WakeLock wakeLock;
     private String currentTitle = "Peace";
@@ -180,8 +181,9 @@ public class PeaceMediaService extends Service {
         String action = intent.getAction();
         if (ACTION_STOP.equals(action)) {
             isPlaying = false;
+            isRunning = false;
             releaseWakeLock();
-            PeaceMediaPlugin.dispatchJs("window.__peaceControl && window.__peaceControl.pauseAll();");
+            PeaceMediaPlugin.dispatchJs("window.__peaceControl && window.__peaceControl.stopAll();");
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 stopForeground(STOP_FOREGROUND_REMOVE);
             } else {
@@ -205,18 +207,25 @@ public class PeaceMediaService extends Service {
         if (title != null && !title.isEmpty()) currentTitle = title;
         if (artist != null && !artist.isEmpty()) currentArtist = artist;
         isPlaying = playing;
-
-        if (playing) {
-            acquireWakeLock();
-        } else {
-            releaseWakeLock();
-        }
+        isRunning = true;
 
         Notification notif = buildNotification(currentTitle, currentArtist, playing);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        if (playing) {
+            acquireWakeLock();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(NOTIFICATION_ID, notif);
+            }
         } else {
-            startForeground(NOTIFICATION_ID, notif);
+            releaseWakeLock();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_DETACH);
+            } else {
+                stopForeground(false);
+            }
+            NotificationManager mgr = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (mgr != null) mgr.notify(NOTIFICATION_ID, notif);
         }
         return START_NOT_STICKY;
     }
@@ -296,6 +305,7 @@ public class PeaceMediaService extends Service {
     @Override
     public void onDestroy() {
         isPlaying = false;
+        isRunning = false;
         releaseWakeLock();
         super.onDestroy();
     }
@@ -361,7 +371,7 @@ public class PeaceMediaPlugin extends Plugin {
     @PluginMethod
     public void getPluginVersion(PluginCall call) {
         JSObject ret = new JSObject();
-        ret.put("version", 2);
+        ret.put("version", 3);
         call.resolve(ret);
     }
 
@@ -432,6 +442,10 @@ public class PeaceMediaPlugin extends Plugin {
         boolean playing = Boolean.TRUE.equals(call.getBoolean("playing", false));
         if (!playing) {
             unregisterNoisy();
+            if (!PeaceMediaService.isRunning) {
+                call.resolve();
+                return;
+            }
         }
         Intent svc = new Intent(ctx, PeaceMediaService.class);
         svc.setAction(PeaceMediaService.ACTION_UPDATE);
@@ -520,6 +534,15 @@ public class MainActivity extends BridgeActivity {
     public void onPause() {
         super.onPause();
         // Keep WebView JS/audio alive on Samsung One UI while Ruhani audio is playing
+        if (PeaceMediaService.isPlaying && getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().onResume();
+            getBridge().getWebView().resumeTimers();
+        }
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
         if (PeaceMediaService.isPlaying && getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().onResume();
             getBridge().getWebView().resumeTimers();

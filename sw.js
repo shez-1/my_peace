@@ -1,4 +1,4 @@
-const CACHE_NAME = "peace-v5";
+const CACHE_NAME = "peace-v6";
 const RUHANI_CACHE = "peace-ruhani-v1";
 const FONT_CACHE = "peace-fonts-v1";
 const VALID_CACHES = new Set([CACHE_NAME, RUHANI_CACHE, FONT_CACHE]);

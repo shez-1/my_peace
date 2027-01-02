@@ -12,6 +12,7 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const filesToCopy = [
   'index.html',
+  'offline.html',
   'manifest.webmanifest',
   'sw.js',
   'apple-touch-icon.png',
